@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Backgrounds & Surfaces (from Figma Design) -->
+    <color name="bg_dark">#0D1017</color>
+    <color name="surface_dark">#161B24</color>
+    <color name="surface_elevated">#1E2530</color>
+    <color name="surface_card">#161B24</color>
+    <color name="stroke_color">#2A3240</color>
+    <color name="divider_color">#2A3240</color>
+    
+    <!-- Primary Accents -->
+    <color name="accent_lavender">#8EA6FF</color>
+    <color name="accent_lavender_light">#C7D3FF</color>
+    <color name="accent_lavender_gradient_start">#5B6FD6</color>
+    <color name="accent_lavender_dim">#1E2530</color>
+    
+    <!-- Warning & Distraction Accents -->
+    <color name="accent_amber">#FFB35C</color>
+    <color name="accent_amber_dim">#2A1E10</color>
+    
+    <!-- Positive / Success Accents -->
+    <color name="accent_green">#5FD49A</color>
+    <color name="accent_green_dim">#162820</color>
+    
+    <!-- Typography -->
+    <color name="text_white">#EEF1F6</color>
+    <color name="text_primary">#EEF1F6</color>
+    <color name="text_secondary">#A1AABA</color>
+    <color name="text_muted">#A1AABA</color>
+    <color name="text_on_accent">#0D1017</color>
+    
+    <!-- Paper Note Attachment Styling -->
+    <color name="parchment_bg">#E9E4D8</color>
+    <color name="parchment_line">#C9D3E3</color>
+    <color name="parchment_text">#3A4A7A</color>
+    <color name="parchment_accent">#5B6FD6</color>
+</resources>
