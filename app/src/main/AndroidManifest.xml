@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Permissions for Hardware Sensors and Offline / Sync -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+
+    <application
+        android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.FocusMatrix">
+
+        <!-- Launcher Activity: Sign In Screen (01) -->
+        <activity
+            android:name=".SignInActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Screen 02: Home -->
+        <activity
+            android:name=".HomeActivity"
+            android:exported="false" />
+
+        <!-- Screen 03: New Session (Flip-to-Focus setup) -->
+        <activity
+            android:name=".NewSessionActivity"
+            android:exported="false" />
+
+        <!-- Screen 04: Active Session -->
+        <activity
+            android:name=".ActiveSessionActivity"
+            android:exported="false" />
+
+        <!-- Screen 05: Distraction Detected -->
+        <activity
+            android:name=".DistractionActivity"
+            android:exported="false" />
+
+        <!-- Screen 06: Session Complete -->
+        <activity
+            android:name=".SessionCompleteActivity"
+            android:exported="false" />
+
+        <!-- Screen 07: History -->
+        <activity
+            android:name=".HistoryActivity"
+            android:exported="false" />
+
+        <!-- Screen 08: Session Detail -->
+        <activity
+            android:name=".SessionDetailActivity"
+            android:exported="false" />
+
+        <!-- Screen 09: Stats / Analytics -->
+        <activity
+            android:name=".StatsActivity"
+            android:exported="false" />
+
+        <!-- Screen 10: Planner -->
+        <activity
+            android:name=".PlannerActivity"
+            android:exported="false" />
+
+        <!-- Screen 11: Profile / Settings -->
+        <activity
+            android:name=".ProfileActivity"
+            android:exported="false" />
+
+    </application>
+
+</manifest>
