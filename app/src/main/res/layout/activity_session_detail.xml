@@ -34,6 +34,7 @@
                 android:orientation="vertical">
 
                 <TextView
+                    android:id="@+id/tvDetailSubject"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="CS-4039 Mobile"
@@ -42,6 +43,7 @@
                     android:textStyle="bold" />
 
                 <TextView
+                    android:id="@+id/tvDetailWhen"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
@@ -69,6 +71,7 @@
                 android:orientation="vertical">
 
                 <TextView
+                    android:id="@+id/tvDetailScore"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="86"
@@ -96,6 +99,7 @@
                 android:orientation="vertical">
 
                 <TextView
+                    android:id="@+id/tvDetailFocused"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="50m"
@@ -123,6 +127,7 @@
                 android:orientation="vertical">
 
                 <TextView
+                    android:id="@+id/tvDetailPickups"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="2"
@@ -163,28 +168,31 @@
                 android:layout_height="wrap_content">
 
                 <TextView
+                    android:id="@+id/tvDetailNoteTitle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Sensor lifecycle architecture"
+                    android:text="Quick note"
                     android:textColor="@color/parchment_text"
                     android:textSize="14sp"
                     android:textStyle="bold" />
 
                 <TextView
+                    android:id="@+id/tvDetailNoteMeta"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_alignParentEnd="true"
-                    android:text="2 files · Cloud"
+                    android:text="On this phone"
                     android:textColor="@color/parchment_accent"
                     android:textSize="11sp"
                     android:textStyle="bold" />
             </RelativeLayout>
 
             <TextView
+                android:id="@+id/tvDetailNoteBody"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:text="1. Register SensorEventListener in onResume() using SENSOR_DELAY_NORMAL.\n2. Always unregister in onPause() to conserve battery.\n3. Screen-off wake lock required during active timer."
+                android:text="No note for this session."
                 android:textColor="#374151"
                 android:textSize="13sp"
                 android:lineSpacingExtra="3dp" />
@@ -201,91 +209,25 @@
             android:textStyle="bold" />
 
         <LinearLayout
+            android:id="@+id/llDistractionLog"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
             android:background="@drawable/bg_card_dark"
             android:orientation="vertical"
-            android:padding="16dp">
+            android:padding="16dp" />
 
-            <!-- Log 1 -->
-            <RelativeLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content">
-
-                <LinearLayout
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="19:52 · Phone flipped face-up"
-                        android:textColor="@color/text_white"
-                        android:textSize="13sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Trigger: Accelerometer Z = +9.1 m/s² · Reason: Notification"
-                        android:textColor="@color/text_muted"
-                        android:textSize="11sp" />
-                </LinearLayout>
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_alignParentEnd="true"
-                    android:text="42s pause"
-                    android:textColor="@color/accent_amber"
-                    android:textSize="12sp"
-                    android:textStyle="bold" />
-            </RelativeLayout>
-
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:layout_marginVertical="12dp"
-                android:background="@color/divider_color" />
-
-            <!-- Log 2 -->
-            <RelativeLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content">
-
-                <LinearLayout
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="20:14 · Motion spike detected"
-                        android:textColor="@color/text_white"
-                        android:textSize="13sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Trigger: LinAccel = 2.4 m/s² · Reason: Call"
-                        android:textColor="@color/text_muted"
-                        android:textSize="11sp" />
-                </LinearLayout>
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_alignParentEnd="true"
-                    android:text="18s pause"
-                    android:textColor="@color/accent_amber"
-                    android:textSize="12sp"
-                    android:textStyle="bold" />
-            </RelativeLayout>
-        </LinearLayout>
+        <TextView
+            android:id="@+id/tvDistractionEmpty"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_card_dark"
+            android:padding="16dp"
+            android:text="No pickups — a clean session."
+            android:textColor="@color/accent_green"
+            android:textSize="13sp"
+            android:visibility="gone" />
 
         <View
             android:layout_width="match_parent"

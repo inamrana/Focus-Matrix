@@ -28,6 +28,7 @@
                     android:orientation="vertical">
 
                     <TextView
+                        android:id="@+id/tvHomeDate"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Friday, 13 Nov"
@@ -35,6 +36,7 @@
                         android:textSize="14sp" />
 
                     <TextView
+                        android:id="@+id/tvHomeGreeting"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
@@ -61,12 +63,14 @@
                         android:paddingHorizontal="10dp">
 
                         <ImageView
+                            android:id="@+id/ivHomeSyncIcon"
                             android:layout_width="15dp"
                             android:layout_height="15dp"
                             android:src="@drawable/ic_check"
                             android:tint="@color/accent_green" />
 
                         <TextView
+                            android:id="@+id/tvHomeSyncStatus"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginStart="5dp"
@@ -173,6 +177,7 @@
                         android:orientation="vertical">
 
                         <TextView
+                            android:id="@+id/tvTodayDeepWork"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="2h 15m"
@@ -197,6 +202,7 @@
                         android:orientation="vertical">
 
                         <TextView
+                            android:id="@+id/tvTodaySessions"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="3"
@@ -221,6 +227,7 @@
                         android:orientation="vertical">
 
                         <TextView
+                            android:id="@+id/tvTodayPickups"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="4"
@@ -240,6 +247,7 @@
 
                 <!-- Progress Bar -->
                 <ProgressBar
+                    android:id="@+id/progressDailyTarget"
                     style="?android:attr/progressBarStyleHorizontal"
                     android:layout_width="match_parent"
                     android:layout_height="8dp"
@@ -250,6 +258,7 @@
                     android:progressBackgroundTint="@color/surface_elevated" />
 
                 <TextView
+                    android:id="@+id/tvTargetProgress"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
@@ -281,6 +290,7 @@
                         android:src="@drawable/ic_fire" />
 
                     <TextView
+                        android:id="@+id/tvStreakDays"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
@@ -315,6 +325,7 @@
                         android:tint="@color/accent_lavender" />
 
                     <TextView
+                        android:id="@+id/tvAvgRating"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
@@ -373,6 +384,7 @@
                         android:textSize="13sp" />
 
                     <TextView
+                        android:id="@+id/tvNextBlock"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"

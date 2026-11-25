@@ -5,6 +5,7 @@ import android.os.Bundle
 import android.widget.Button
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
+import com.focusmatrix.app.SessionExtras.copySessionExtras
 
 class ActiveSessionActivity : AppCompatActivity() {
 
@@ -12,25 +13,16 @@ class ActiveSessionActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_active_session)
 
-        val subject = intent.getStringExtra("EXTRA_SUBJECT") ?: "CS-4039 Mobile"
+        val subject = intent.getStringExtra(SessionExtras.SUBJECT) ?: SessionExtras.DEFAULT_SUBJECT
         findViewById<TextView>(R.id.tvActiveSubject).text = subject
 
-        val btnPause = findViewById<Button>(R.id.btnPauseSession)
-        val btnEnd = findViewById<Button>(R.id.btnEndSession)
-
-        // Simulates picking up phone -> logs distraction screen
-        btnPause.setOnClickListener {
-            val intent = Intent(this, DistractionActivity::class.java).apply {
-                putExtra("EXTRA_SUBJECT", subject)
-            }
-            startActivity(intent)
+        // Manual pickup (sensor-driven detection is added in the sensors phase)
+        findViewById<Button>(R.id.btnPauseSession).setOnClickListener {
+            startActivity(Intent(this, DistractionActivity::class.java).copySessionExtras(intent))
         }
 
-        btnEnd.setOnClickListener {
-            val intent = Intent(this, SessionCompleteActivity::class.java).apply {
-                putExtra("EXTRA_SUBJECT", subject)
-            }
-            startActivity(intent)
+        findViewById<Button>(R.id.btnEndSession).setOnClickListener {
+            startActivity(Intent(this, SessionCompleteActivity::class.java).copySessionExtras(intent))
             finish()
         }
     }

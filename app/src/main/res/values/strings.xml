@@ -1,3 +1,16 @@
 <resources>
     <string name="app_name">FocusMatrix</string>
+
+    <!-- History -->
+    <string name="history_empty">No sessions yet.\nFlip your phone face-down to start your first one.</string>
+    <string name="history_no_results">No sessions match “%1$s”.</string>
+
+    <!-- Session detail -->
+    <string name="detail_not_found">This session no longer exists.</string>
+    <string name="detail_no_note">No note for this session.</string>
+
+    <!-- Stats -->
+    <string name="stats_label_week">Deep work this week</string>
+    <string name="stats_label_month">Deep work, last 4 weeks</string>
+    <string name="stats_label_all">Deep work, all time</string>
 </resources>

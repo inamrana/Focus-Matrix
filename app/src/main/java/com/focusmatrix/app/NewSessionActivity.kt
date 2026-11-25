@@ -52,13 +52,16 @@ class NewSessionActivity : AppCompatActivity() {
                 }
                 chip.background = ContextCompat.getDrawable(this, R.drawable.bg_chip_selected)
                 chip.setTextColor(ContextCompat.getColor(this, R.color.accent_lavender))
+                selectedDuration = chip.text.toString().filter { it.isDigit() }.toIntOrNull() ?: 50
             }
         }
 
         val btnStartManually = findViewById<Button>(R.id.btnStartManually)
         btnStartManually.setOnClickListener {
             val intent = Intent(this, ActiveSessionActivity::class.java).apply {
-                putExtra("EXTRA_SUBJECT", selectedSubject)
+                putExtra(SessionExtras.SUBJECT, selectedSubject)
+                putExtra(SessionExtras.TARGET_MINUTES, selectedDuration)
+                putExtra(SessionExtras.START_TIME, System.currentTimeMillis())
             }
             startActivity(intent)
             finish()

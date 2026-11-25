@@ -6,14 +6,13 @@ import android.widget.Button
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import com.focusmatrix.app.SessionExtras.copySessionExtras
 
 class DistractionActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_distraction)
-
-        val subject = intent.getStringExtra("EXTRA_SUBJECT") ?: "CS-4039 Mobile"
 
         val chipNotification = findViewById<TextView>(R.id.chipReasonNotification)
         val chipCall = findViewById<TextView>(R.id.chipReasonCall)
@@ -42,10 +41,7 @@ class DistractionActivity : AppCompatActivity() {
         }
 
         btnEnd.setOnClickListener {
-            val intent = Intent(this, SessionCompleteActivity::class.java).apply {
-                putExtra("EXTRA_SUBJECT", subject)
-            }
-            startActivity(intent)
+            startActivity(Intent(this, SessionCompleteActivity::class.java).copySessionExtras(intent))
             finish()
         }
     }

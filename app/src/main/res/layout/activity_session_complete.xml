@@ -63,6 +63,7 @@
                     android:textSize="13sp" />
 
                 <TextView
+                    android:id="@+id/tvCompleteLabel"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
@@ -72,6 +73,7 @@
                     android:textStyle="bold" />
 
                 <TextView
+                    android:id="@+id/tvCompleteMeta"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
@@ -301,7 +303,9 @@
                 android:gravity="top|start"
                 android:lines="2"
                 android:padding="10dp"
-                android:text="Sensor lifecycle — register in onResume, unregister in onPause."
+                android:hint="What did you cover? (optional)"
+                android:textColorHint="@color/text_muted"
+                android:inputType="textMultiLine|textCapSentences"
                 android:textColor="@color/text_white"
                 android:textSize="14sp" />
         </LinearLayout>
