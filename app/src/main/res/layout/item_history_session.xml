@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/cardHistoryItem"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="10dp"
+    android:background="@drawable/bg_card_dark"
+    android:foreground="?android:attr/selectableItemBackground"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:padding="14dp">
+
+    <!-- Score Box -->
+    <TextView
+        android:id="@+id/tvItemScore"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:background="@drawable/bg_chip_unselected"
+        android:gravity="center"
+        android:text="86"
+        android:textColor="@color/accent_lavender"
+        android:textSize="17sp"
+        android:textStyle="bold" />
+
+    <!-- Details -->
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="14dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/tvItemSubject"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="CS-4039 Mobile"
+            android:textColor="@color/text_white"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvItemMeta"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="3dp"
+            android:text="7:40 PM · 50 min · 2 pickups · 2 notes"
+            android:textColor="@color/text_muted"
+            android:textSize="13sp" />
+    </LinearLayout>
+
+    <ImageView
+        android:id="@+id/ivItemSync"
+        android:layout_width="18dp"
+        android:layout_height="18dp"
+        android:contentDescription="Sync status"
+        android:src="@drawable/ic_sync"
+        android:tint="@color/accent_green" />
+</LinearLayout>
