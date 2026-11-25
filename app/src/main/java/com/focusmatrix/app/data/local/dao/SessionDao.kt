@@ -1,0 +1,87 @@
+package com.focusmatrix.app.data.local.dao
+
+import androidx.room.Dao
+import androidx.room.Delete
+import androidx.room.Insert
+import androidx.room.Query
+import androidx.room.Transaction
+import androidx.room.Update
+import com.focusmatrix.app.data.local.entity.SessionEntity
+import com.focusmatrix.app.data.local.entity.SessionSummary
+import com.focusmatrix.app.data.local.entity.SessionWithDetails
+import com.focusmatrix.app.data.local.entity.SyncStatus
+import kotlinx.coroutines.flow.Flow
+
+@Dao
+interface SessionDao {
+
+    @Insert
+    suspend fun insert(session: SessionEntity): Long
+
+    @Update
+    suspend fun update(session: SessionEntity)
+
+    @Delete
+    suspend fun delete(session: SessionEntity)
+
+    @Query("SELECT * FROM sessions WHERE id = :id")
+    suspend fun getById(id: Long): SessionEntity?
+
+    @Transaction
+    @Query("SELECT * FROM sessions WHERE id = :id")
+    fun observeWithDetails(id: Long): Flow<SessionWithDetails?>
+
+    @Query(
+        """
+        SELECT s.*,
+            (SELECT COUNT(*) FROM distractions d WHERE d.sessionId = s.id) AS pickupCount,
+            (SELECT COUNT(*) FROM note_photos p WHERE p.sessionId = s.id) AS photoCount
+        FROM sessions s
+        ORDER BY s.startTime DESC
+        """
+    )
+    fun observeSummaries(): Flow<List<SessionSummary>>
+
+    @Query(
+        """
+        SELECT s.*,
+            (SELECT COUNT(*) FROM distractions d WHERE d.sessionId = s.id) AS pickupCount,
+            (SELECT COUNT(*) FROM note_photos p WHERE p.sessionId = s.id) AS photoCount
+        FROM sessions s
+        WHERE s.startTime >= :from AND s.startTime < :to
+        ORDER BY s.startTime DESC
+        """
+    )
+    fun observeSummariesBetween(from: Long, to: Long): Flow<List<SessionSummary>>
+
+    /**
+     * Free-text search across subject, quick notes and distraction reasons.
+     * [query] must already be wrapped in % wildcards.
+     */
+    @Query(
+        """
+        SELECT s.*,
+            (SELECT COUNT(*) FROM distractions d WHERE d.sessionId = s.id) AS pickupCount,
+            (SELECT COUNT(*) FROM note_photos p WHERE p.sessionId = s.id) AS photoCount
+        FROM sessions s
+        WHERE s.subject LIKE :query
+           OR s.quickNote LIKE :query
+           OR EXISTS (SELECT 1 FROM distractions d
+                      WHERE d.sessionId = s.id AND d.reason LIKE :query)
+        ORDER BY s.startTime DESC
+        """
+    )
+    fun searchSummaries(query: String): Flow<List<SessionSummary>>
+
+    @Query("SELECT DISTINCT subject FROM sessions ORDER BY subject")
+    fun observeSubjects(): Flow<List<String>>
+
+    @Query("SELECT COUNT(*) FROM sessions")
+    suspend fun count(): Int
+
+    @Query("SELECT COUNT(*) FROM sessions WHERE syncStatus = :status")
+    fun observeCountByStatus(status: SyncStatus = SyncStatus.PENDING): Flow<Int>
+
+    @Query("SELECT * FROM sessions WHERE syncStatus = :status")
+    suspend fun getByStatus(status: SyncStatus = SyncStatus.PENDING): List<SessionEntity>
+}
