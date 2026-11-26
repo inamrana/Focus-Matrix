@@ -44,6 +44,10 @@ class FocusRepository(private val db: FocusDatabase) {
 
     suspend fun getSession(id: Long): SessionEntity? = sessionDao.getById(id)
 
+    suspend fun getSessionWithDetails(id: Long): SessionWithDetails? = sessionDao.getWithDetails(id)
+
+    suspend fun createSession(session: SessionEntity): Long = sessionDao.insert(session)
+
     suspend fun saveSession(
         session: SessionEntity,
         distractions: List<DistractionEntity> = emptyList()
@@ -69,6 +73,10 @@ class FocusRepository(private val db: FocusDatabase) {
     suspend fun logDistraction(distraction: DistractionEntity): Long = distractionDao.insert(distraction)
 
     suspend fun updateDistraction(distraction: DistractionEntity) = distractionDao.update(distraction)
+
+    suspend fun setDistractionAway(id: Long, seconds: Int) = distractionDao.setSecondsAway(id, seconds)
+
+    suspend fun setDistractionReason(id: Long, reason: String?) = distractionDao.setReason(id, reason)
 
     suspend fun getDistraction(id: Long): DistractionEntity? = distractionDao.getById(id)
 

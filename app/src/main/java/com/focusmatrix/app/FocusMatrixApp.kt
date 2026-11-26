@@ -4,6 +4,7 @@ import android.app.Application
 import com.focusmatrix.app.data.SampleDataSeeder
 import com.focusmatrix.app.data.local.FocusDatabase
 import com.focusmatrix.app.data.repository.FocusRepository
+import com.focusmatrix.app.session.FocusSessionManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -16,6 +17,7 @@ class FocusMatrixApp : Application() {
 
     val database: FocusDatabase by lazy { FocusDatabase.get(this) }
     val repository: FocusRepository by lazy { FocusRepository(database) }
+    val sessionManager: FocusSessionManager by lazy { FocusSessionManager(repository, appScope) }
 
     override fun onCreate() {
         super.onCreate()

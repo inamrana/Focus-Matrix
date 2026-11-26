@@ -29,6 +29,10 @@ interface SessionDao {
 
     @Transaction
     @Query("SELECT * FROM sessions WHERE id = :id")
+    suspend fun getWithDetails(id: Long): SessionWithDetails?
+
+    @Transaction
+    @Query("SELECT * FROM sessions WHERE id = :id")
     fun observeWithDetails(id: Long): Flow<SessionWithDetails?>
 
     @Query(

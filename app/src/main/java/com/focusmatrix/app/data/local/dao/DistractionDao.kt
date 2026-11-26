@@ -20,6 +20,12 @@ interface DistractionDao {
     @Update
     suspend fun update(distraction: DistractionEntity)
 
+    @Query("UPDATE distractions SET secondsAway = :seconds, syncStatus = 'PENDING' WHERE id = :id")
+    suspend fun setSecondsAway(id: Long, seconds: Int)
+
+    @Query("UPDATE distractions SET reason = :reason, syncStatus = 'PENDING' WHERE id = :id")
+    suspend fun setReason(id: Long, reason: String?)
+
     @Query("SELECT * FROM distractions WHERE id = :id")
     suspend fun getById(id: Long): DistractionEntity?
 

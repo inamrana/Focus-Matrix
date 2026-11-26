@@ -7,6 +7,13 @@
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <!-- Flip-to-Focus needs an accelerometer; proximity is optional (falls back to Z-axis only) -->
+    <uses-feature android:name="android.hardware.sensor.accelerometer" android:required="true" />
+    <uses-feature android:name="android.hardware.sensor.proximity" android:required="false" />
 
     <application
         android:name=".FocusMatrixApp"
@@ -37,15 +44,18 @@
             android:name=".NewSessionActivity"
             android:exported="false" />
 
-        <!-- Screen 04: Active Session -->
+        <!-- Screen 04: Active Session (visible over the lock screen when the phone is picked up) -->
         <activity
             android:name=".ActiveSessionActivity"
-            android:exported="false" />
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:showWhenLocked="true" />
 
         <!-- Screen 05: Distraction Detected -->
         <activity
             android:name=".DistractionActivity"
-            android:exported="false" />
+            android:exported="false"
+            android:showWhenLocked="true" />
 
         <!-- Screen 06: Session Complete -->
         <activity
@@ -76,6 +86,16 @@
         <activity
             android:name=".ProfileActivity"
             android:exported="false" />
+
+        <!-- Keeps sensors running while the phone is face-down with the screen off -->
+        <service
+            android:name=".session.FocusSessionService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Study timer that reads the accelerometer and proximity sensor while the phone lies face-down, to detect pickups." />
+        </service>
 
     </application>
 
