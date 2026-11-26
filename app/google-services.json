@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "392107233108",
+    "project_id": "focusmatrix-29e0f",
+    "storage_bucket": "focusmatrix-29e0f.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:392107233108:android:d70d0d3de2990f127542c1",
+        "android_client_info": {
+          "package_name": "com.focusmatrix.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBdcY5S1hucUm7rUxgm2M9D4ms-ztJ_azc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
