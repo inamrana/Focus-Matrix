@@ -380,6 +380,7 @@
                         android:textStyle="bold" />
 
                     <TextView
+                        android:id="@+id/tvSensitivityValue"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_alignParentEnd="true"
@@ -390,11 +391,12 @@
 
                 <!-- Slider -->
                 <SeekBar
+                    android:id="@+id/seekSensitivity"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
-                    android:max="100"
-                    android:progress="50"
+                    android:max="25"
+                    android:progress="10"
                     android:progressTint="@color/accent_lavender"
                     android:thumbTint="@color/accent_lavender" />
 

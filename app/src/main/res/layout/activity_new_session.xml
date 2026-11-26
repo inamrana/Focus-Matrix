@@ -184,6 +184,7 @@
             </FrameLayout>
 
             <TextView
+                android:id="@+id/tvFlipTitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
@@ -193,6 +194,7 @@
                 android:textStyle="bold" />
 
             <TextView
+                android:id="@+id/tvFlipHint"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
@@ -240,6 +242,7 @@
                         android:textStyle="bold" />
 
                     <TextView
+                        android:id="@+id/tvSensorZValue"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="-9.78 m/s² · needs &lt; -9.5"
@@ -248,6 +251,7 @@
                 </LinearLayout>
 
                 <TextView
+                    android:id="@+id/tvSensorZStatus"
                     android:layout_width="wrap_content"
                     android:layout_height="26dp"
                     android:layout_alignParentEnd="true"
@@ -286,6 +290,7 @@
                         android:textStyle="bold" />
 
                     <TextView
+                        android:id="@+id/tvSensorProxValue"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="5.0 cm · needs 0 (near)"
@@ -294,6 +299,7 @@
                 </LinearLayout>
 
                 <TextView
+                    android:id="@+id/tvSensorProxStatus"
                     android:layout_width="wrap_content"
                     android:layout_height="26dp"
                     android:layout_alignParentEnd="true"
@@ -332,6 +338,7 @@
                         android:textStyle="bold" />
 
                     <TextView
+                        android:id="@+id/tvSensorMotionValue"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="0.05 m/s² · threshold 1.5"
@@ -340,6 +347,7 @@
                 </LinearLayout>
 
                 <TextView
+                    android:id="@+id/tvSensorMotionStatus"
                     android:layout_width="wrap_content"
                     android:layout_height="26dp"
                     android:layout_alignParentEnd="true"

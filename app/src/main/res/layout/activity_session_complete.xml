@@ -100,42 +100,27 @@
                 android:textSize="14sp"
                 android:textStyle="bold" />
 
-            <!-- Relative Timeline Bar with Pickups -->
-            <RelativeLayout
+            <!-- Timeline bar; pickup markers are positioned in code -->
+            <FrameLayout
+                android:id="@+id/flTimeline"
                 android:layout_width="match_parent"
-                android:layout_height="14dp"
+                android:layout_height="18dp"
                 android:layout_marginTop="12dp">
 
-                <!-- Base Bar -->
                 <View
                     android:layout_width="match_parent"
-                    android:layout_height="match_parent"
+                    android:layout_height="12dp"
+                    android:layout_gravity="center_vertical"
                     android:background="@drawable/bg_chip_selected" />
+            </FrameLayout>
 
-                <!-- Pickup Marker 1 at ~38% -->
-                <View
-                    android:layout_width="6dp"
-                    android:layout_height="18dp"
-                    android:layout_centerVertical="true"
-                    android:layout_marginStart="120dp"
-                    android:background="@drawable/bg_button_amber" />
-
-                <!-- Pickup Marker 2 at ~64% -->
-                <View
-                    android:layout_width="10dp"
-                    android:layout_height="18dp"
-                    android:layout_centerVertical="true"
-                    android:layout_marginStart="210dp"
-                    android:background="@drawable/bg_button_amber" />
-            </RelativeLayout>
-
-            <!-- Timestamps -->
             <RelativeLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp">
 
                 <TextView
+                    android:id="@+id/tvTimelineStart"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="7:40 PM"
@@ -143,14 +128,16 @@
                     android:textSize="12sp" />
 
                 <TextView
+                    android:id="@+id/tvTimelinePickups"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_centerHorizontal="true"
-                    android:text="Pickups at 19:02 and 32:14"
+                    android:text="No pickups"
                     android:textColor="@color/text_muted"
                     android:textSize="12sp" />
 
                 <TextView
+                    android:id="@+id/tvTimelineEnd"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_alignParentEnd="true"
