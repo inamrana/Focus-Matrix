@@ -38,7 +38,9 @@ interface SessionDao {
         """
         SELECT s.*,
             (SELECT COUNT(*) FROM distractions d WHERE d.sessionId = s.id) AS pickupCount,
-            (SELECT COUNT(*) FROM note_photos p WHERE p.sessionId = s.id) AS photoCount
+            (SELECT COUNT(*) FROM note_photos p WHERE p.sessionId = s.id) AS photoCount,
+            (SELECT p.localPath FROM note_photos p WHERE p.sessionId = s.id ORDER BY p.createdAt LIMIT 1) AS firstPhotoPath,
+            (SELECT p.remoteUrl FROM note_photos p WHERE p.sessionId = s.id ORDER BY p.createdAt LIMIT 1) AS firstPhotoUrl
         FROM sessions s
         ORDER BY s.startTime DESC
         """
@@ -49,7 +51,9 @@ interface SessionDao {
         """
         SELECT s.*,
             (SELECT COUNT(*) FROM distractions d WHERE d.sessionId = s.id) AS pickupCount,
-            (SELECT COUNT(*) FROM note_photos p WHERE p.sessionId = s.id) AS photoCount
+            (SELECT COUNT(*) FROM note_photos p WHERE p.sessionId = s.id) AS photoCount,
+            (SELECT p.localPath FROM note_photos p WHERE p.sessionId = s.id ORDER BY p.createdAt LIMIT 1) AS firstPhotoPath,
+            (SELECT p.remoteUrl FROM note_photos p WHERE p.sessionId = s.id ORDER BY p.createdAt LIMIT 1) AS firstPhotoUrl
         FROM sessions s
         WHERE s.startTime >= :from AND s.startTime < :to
         ORDER BY s.startTime DESC
@@ -65,7 +69,9 @@ interface SessionDao {
         """
         SELECT s.*,
             (SELECT COUNT(*) FROM distractions d WHERE d.sessionId = s.id) AS pickupCount,
-            (SELECT COUNT(*) FROM note_photos p WHERE p.sessionId = s.id) AS photoCount
+            (SELECT COUNT(*) FROM note_photos p WHERE p.sessionId = s.id) AS photoCount,
+            (SELECT p.localPath FROM note_photos p WHERE p.sessionId = s.id ORDER BY p.createdAt LIMIT 1) AS firstPhotoPath,
+            (SELECT p.remoteUrl FROM note_photos p WHERE p.sessionId = s.id ORDER BY p.createdAt LIMIT 1) AS firstPhotoUrl
         FROM sessions s
         WHERE s.subject LIKE :query
            OR s.quickNote LIKE :query

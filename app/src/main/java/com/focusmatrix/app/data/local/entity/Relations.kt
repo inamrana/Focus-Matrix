@@ -7,7 +7,10 @@ import androidx.room.Relation
 data class SessionSummary(
     @Embedded val session: SessionEntity,
     val pickupCount: Int,
-    val photoCount: Int
+    val photoCount: Int,
+    /** First note photo: the file on this phone, or its cloud URL when the file isn't here. */
+    val firstPhotoPath: String? = null,
+    val firstPhotoUrl: String? = null
 )
 
 /** A session with all of its child rows, used by the detail screen. */

@@ -28,4 +28,23 @@ interface NotePhotoDao {
     suspend fun getByStatus(
         statuses: List<UploadStatus> = listOf(UploadStatus.LOCAL_ONLY, UploadStatus.FAILED)
     ): List<NotePhotoEntity>
+
+    /** Photos still to upload; UPLOADING is included so an upload interrupted by a crash is retried. */
+    @Query("SELECT * FROM note_photos WHERE uploadStatus != 'UPLOADED' AND localPath IS NOT NULL ORDER BY createdAt")
+    suspend fun getPendingUploads(): List<NotePhotoEntity>
+
+    @Query("SELECT COUNT(*) FROM note_photos WHERE uploadStatus != 'UPLOADED'")
+    fun observePendingUploadCount(): Flow<Int>
+
+    @Query("SELECT * FROM note_photos WHERE sessionId = :sessionId ORDER BY createdAt")
+    suspend fun getForSession(sessionId: Long): List<NotePhotoEntity>
+
+    @Query("SELECT * FROM note_photos WHERE id = :id")
+    suspend fun getById(id: Long): NotePhotoEntity?
+
+    @Query("UPDATE note_photos SET uploadStatus = :status WHERE id = :id")
+    suspend fun setStatus(id: Long, status: UploadStatus)
+
+    @Query("UPDATE note_photos SET uploadStatus = 'UPLOADED', remoteUrl = :url WHERE id = :id")
+    suspend fun markUploaded(id: Long, url: String)
 }

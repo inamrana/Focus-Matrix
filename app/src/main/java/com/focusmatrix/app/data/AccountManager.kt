@@ -4,6 +4,7 @@ import android.util.Log
 import com.focusmatrix.app.FocusMatrixApp
 import com.focusmatrix.app.data.local.entity.SyncStatus
 import com.focusmatrix.app.data.sync.SyncWorker
+import com.focusmatrix.app.util.ImageFiles
 import com.google.firebase.auth.FirebaseUser
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
@@ -22,7 +23,7 @@ class AccountManager(private val app: FocusMatrixApp) {
      */
     suspend fun onSignedIn(user: FirebaseUser, isNewAccount: Boolean): SignInResult {
         val previous = repo.getProfile()
-        if (previous.uid != null && previous.uid != user.uid) repo.clearAllLocalData()
+        if (previous.uid != null && previous.uid != user.uid) wipeLocal()
 
         val local = repo.getProfile()
         repo.saveProfileLocal(
@@ -60,18 +61,29 @@ class AccountManager(private val app: FocusMatrixApp) {
         if (app.sessionManager.state.value.isActive) return false
         app.auth.currentUser?.uid?.let { uid ->
             if (app.networkMonitor.online.value) {
-                runCatching { withTimeoutOrNull(FINAL_PUSH_TIMEOUT_MS) { app.syncRepository.push(uid) } }
+                runCatching {
+                    withTimeoutOrNull(FINAL_PUSH_TIMEOUT_MS) {
+                        app.syncRepository.uploadImages(uid)
+                        app.syncRepository.push(uid)
+                    }
+                }
             }
         }
         SyncWorker.cancel(app)
         app.auth.signOut()
-        repo.clearAllLocalData()
+        wipeLocal()
         return true
+    }
+
+    /** Database rows plus the private photo copies (avatar, note photos) of the previous account. */
+    private suspend fun wipeLocal() {
+        repo.clearAllLocalData()
+        ImageFiles.deleteAll(app)
     }
 
     private companion object {
         const val TAG = "AccountManager"
         const val RESTORE_TIMEOUT_MS = 15_000L
-        const val FINAL_PUSH_TIMEOUT_MS = 10_000L
+        const val FINAL_PUSH_TIMEOUT_MS = 20_000L
     }
 }

@@ -23,6 +23,13 @@ interface UserProfileDao {
     @Query("UPDATE user_profile SET lastSyncedAt = :at WHERE id = ${UserProfileEntity.PROFILE_ID}")
     suspend fun setLastSynced(at: Long)
 
+    /** Stores the uploaded avatar URL (only if the same local file is still the chosen avatar). */
+    @Query(
+        "UPDATE user_profile SET avatarUrl = :url, syncStatus = 'PENDING' " +
+            "WHERE id = ${UserProfileEntity.PROFILE_ID} AND avatarLocalPath = :localPath"
+    )
+    suspend fun setAvatarUrl(localPath: String, url: String): Int
+
     @Query("SELECT * FROM user_profile WHERE id = ${UserProfileEntity.PROFILE_ID}")
     suspend fun get(): UserProfileEntity?
 

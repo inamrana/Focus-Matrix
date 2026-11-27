@@ -2,9 +2,11 @@ package com.focusmatrix.app.data.remote
 
 import com.focusmatrix.app.data.local.entity.DistractionEntity
 import com.focusmatrix.app.data.local.entity.DistractionType
+import com.focusmatrix.app.data.local.entity.NotePhotoEntity
 import com.focusmatrix.app.data.local.entity.PlannedBlockEntity
 import com.focusmatrix.app.data.local.entity.SessionEntity
 import com.focusmatrix.app.data.local.entity.SyncStatus
+import com.focusmatrix.app.data.local.entity.UploadStatus
 import com.focusmatrix.app.data.local.entity.UserProfileEntity
 
 /**
@@ -12,7 +14,7 @@ import com.focusmatrix.app.data.local.entity.UserProfileEntity
  *
  * Cloud layout:
  *   users/{uid}                     – profile + preferences
- *   users/{uid}/sessions/{remoteId} – one session, with its distractions embedded as a list
+ *   users/{uid}/sessions/{remoteId} – one session, with its distractions and note photo URLs embedded
  *   users/{uid}/blocks/{remoteId}   – planned study blocks
  *
  * Pure Kotlin (no Firebase types) so it is covered by JVM unit tests.
@@ -21,7 +23,11 @@ object FirestoreMappers {
 
     // ---------------------------------------------------------------- sessions
 
-    fun sessionToMap(session: SessionEntity, distractions: List<DistractionEntity>): Map<String, Any?> = mapOf(
+    fun sessionToMap(
+        session: SessionEntity,
+        distractions: List<DistractionEntity>,
+        photos: List<NotePhotoEntity> = emptyList()
+    ): Map<String, Any?> = mapOf(
         "subject" to session.subject,
         "startTime" to session.startTime,
         "endTime" to session.endTime,
@@ -30,8 +36,27 @@ object FirestoreMappers {
         "focusScore" to session.focusScore,
         "quickNote" to session.quickNote,
         "updatedAt" to session.updatedAt,
-        "distractions" to distractions.sortedBy { it.offsetSeconds }.map { distractionToMap(it) }
+        "distractions" to distractions.sortedBy { it.offsetSeconds }.map { distractionToMap(it) },
+        // Only photos already on Cloudinary; the image itself is never stored in Firestore.
+        "photos" to photos.filter { it.remoteUrl != null }.sortedBy { it.createdAt }
+            .map { mapOf("url" to it.remoteUrl, "createdAt" to it.createdAt) }
     )
+
+    /** Note photos listed in a session document, as UPLOADED rows with no local file yet. */
+    @Suppress("UNCHECKED_CAST")
+    fun photosFromMap(sessionId: Long, map: Map<String, Any?>): List<NotePhotoEntity> =
+        (map["photos"] as? List<*>)
+            ?.mapNotNull { it as? Map<String, Any?> }
+            ?.mapNotNull { m ->
+                val url = m.str("url") ?: return@mapNotNull null
+                NotePhotoEntity(
+                    sessionId = sessionId,
+                    remoteUrl = url,
+                    uploadStatus = UploadStatus.UPLOADED,
+                    createdAt = m.long("createdAt")
+                )
+            }
+            ?: emptyList()
 
     fun sessionFromMap(remoteId: String, map: Map<String, Any?>): SessionEntity = SessionEntity(
         remoteId = remoteId,
@@ -117,18 +142,24 @@ object FirestoreMappers {
     )
 
     /** Applies the cloud copy of the profile on top of the local row (keeps local-only fields). */
-    fun mergeProfile(local: UserProfileEntity, m: Map<String, Any?>): UserProfileEntity = local.copy(
-        name = m.str("name") ?: local.name,
-        email = m.str("email") ?: local.email,
-        avatarUrl = m.str("avatarUrl") ?: local.avatarUrl,
-        pickupSensitivity = (m["pickupSensitivity"] as? Number)?.toFloat() ?: local.pickupSensitivity,
-        dailyTargetMinutes = (m["dailyTargetMinutes"] as? Number)?.toInt() ?: local.dailyTargetMinutes,
-        notifyBlockReminders = m["notifyBlockReminders"] as? Boolean ?: local.notifyBlockReminders,
-        notifyStreaks = m["notifyStreaks"] as? Boolean ?: local.notifyStreaks,
-        notifySyncAlerts = m["notifySyncAlerts"] as? Boolean ?: local.notifySyncAlerts,
-        autoSync = m["autoSync"] as? Boolean ?: local.autoSync,
-        syncStatus = SyncStatus.SYNCED
-    )
+    fun mergeProfile(local: UserProfileEntity, m: Map<String, Any?>): UserProfileEntity {
+        val cloudAvatar = m.str("avatarUrl")
+        // A different avatar was uploaded from another phone: drop the stale local file reference.
+        val avatarChanged = cloudAvatar != null && cloudAvatar != local.avatarUrl
+        return local.copy(
+            name = m.str("name") ?: local.name,
+            email = m.str("email") ?: local.email,
+            avatarUrl = cloudAvatar ?: local.avatarUrl,
+            avatarLocalPath = if (avatarChanged) null else local.avatarLocalPath,
+            pickupSensitivity = (m["pickupSensitivity"] as? Number)?.toFloat() ?: local.pickupSensitivity,
+            dailyTargetMinutes = (m["dailyTargetMinutes"] as? Number)?.toInt() ?: local.dailyTargetMinutes,
+            notifyBlockReminders = m["notifyBlockReminders"] as? Boolean ?: local.notifyBlockReminders,
+            notifyStreaks = m["notifyStreaks"] as? Boolean ?: local.notifyStreaks,
+            notifySyncAlerts = m["notifySyncAlerts"] as? Boolean ?: local.notifySyncAlerts,
+            autoSync = m["autoSync"] as? Boolean ?: local.autoSync,
+            syncStatus = SyncStatus.SYNCED
+        )
+    }
 
     // Firestore returns whole numbers as Long and decimals as Double.
     private fun Map<String, Any?>.long(key: String): Long = (this[key] as? Number)?.toLong() ?: 0L

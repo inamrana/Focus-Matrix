@@ -103,9 +103,33 @@ class FocusRepository(private val db: FocusDatabase) {
 
     // ---------- Note photos ----------
 
-    suspend fun addNotePhoto(photo: NotePhotoEntity): Long = photoDao.insert(photo)
+    fun observeNotePhotos(sessionId: Long): Flow<List<NotePhotoEntity>> = photoDao.observeForSession(sessionId)
 
-    suspend fun updateNotePhoto(photo: NotePhotoEntity) = photoDao.update(photo)
+    fun observePendingPhotoUploads(): Flow<Int> = photoDao.observePendingUploadCount()
+
+    /** Saves a photo taken on this phone; the sync worker uploads it to Cloudinary. */
+    suspend fun addNotePhoto(sessionId: Long, localPath: String): Long = db.withTransaction {
+        val id = photoDao.insert(NotePhotoEntity(sessionId = sessionId, localPath = localPath))
+        sessionDao.markPending(sessionId) // the session document will need the new URL
+        id
+    }.also { changed() }
+
+    /** Removes a photo from the session (the Cloudinary copy stays; unsigned uploads can't delete). */
+    suspend fun deleteNotePhoto(photo: NotePhotoEntity) {
+        db.withTransaction {
+            photoDao.delete(photo)
+            sessionDao.markPending(photo.sessionId)
+        }
+        changed()
+    }
+
+    // ---------- Avatar ----------
+
+    /** New avatar picked on this phone: shown at once from the file, uploaded by the sync worker. */
+    suspend fun setAvatar(localPath: String?) {
+        val p = getProfile()
+        saveProfile(p.copy(avatarLocalPath = localPath, avatarUrl = null))
+    }
 
     // ---------- Planned blocks ----------
 

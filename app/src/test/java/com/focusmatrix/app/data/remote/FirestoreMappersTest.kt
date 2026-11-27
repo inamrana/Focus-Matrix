@@ -2,9 +2,11 @@ package com.focusmatrix.app.data.remote
 
 import com.focusmatrix.app.data.local.entity.DistractionEntity
 import com.focusmatrix.app.data.local.entity.DistractionType
+import com.focusmatrix.app.data.local.entity.NotePhotoEntity
 import com.focusmatrix.app.data.local.entity.PlannedBlockEntity
 import com.focusmatrix.app.data.local.entity.SessionEntity
 import com.focusmatrix.app.data.local.entity.SyncStatus
+import com.focusmatrix.app.data.local.entity.UploadStatus
 import com.focusmatrix.app.data.local.entity.UserProfileEntity
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -128,5 +130,37 @@ class FirestoreMappersTest {
         assertEquals("That doesn't look like a valid email.", AuthRepository.validate("student@", "secret1"))
         assertEquals("Password must be at least 6 characters.", AuthRepository.validate("a@b.co", "123"))
         assertNull(AuthRepository.validate("a@b.co", null))
+    }
+
+    @Test
+    fun photos_onlyUploadedUrlsAreStoredAndRestored() {
+        val photos = listOf(
+            NotePhotoEntity(id = 2, sessionId = 7, localPath = "/p/b.jpg", remoteUrl = "https://res.cloudinary.com/x/image/upload/b.jpg",
+                uploadStatus = UploadStatus.UPLOADED, createdAt = 20),
+            NotePhotoEntity(id = 1, sessionId = 7, localPath = "/p/a.jpg", remoteUrl = "https://res.cloudinary.com/x/image/upload/a.jpg",
+                uploadStatus = UploadStatus.UPLOADED, createdAt = 10),
+            NotePhotoEntity(id = 3, sessionId = 7, localPath = "/p/c.jpg", uploadStatus = UploadStatus.LOCAL_ONLY, createdAt = 30)
+        )
+        val map = firestoreRoundTrip(FirestoreMappers.sessionToMap(session, emptyList(), photos))
+        val back = FirestoreMappers.photosFromMap(sessionId = 42, map = map)
+
+        assertEquals(2, back.size) // the photo still on the phone isn't in the cloud document
+        assertEquals("https://res.cloudinary.com/x/image/upload/a.jpg", back[0].remoteUrl) // oldest first
+        assertEquals(10L, back[0].createdAt)
+        assertEquals(42L, back[0].sessionId)
+        assertNull(back[0].localPath)
+        assertEquals(UploadStatus.UPLOADED, back[0].uploadStatus)
+        assertEquals(emptyList<NotePhotoEntity>(), FirestoreMappers.photosFromMap(1, emptyMap()))
+    }
+
+    @Test
+    fun profileMerge_newCloudAvatarReplacesStaleLocalFile() {
+        val local = UserProfileEntity(avatarLocalPath = "/data/old.jpg", avatarUrl = "https://old")
+        val sameAvatar = FirestoreMappers.mergeProfile(local, mapOf("avatarUrl" to "https://old"))
+        assertEquals("/data/old.jpg", sameAvatar.avatarLocalPath)
+
+        val newAvatar = FirestoreMappers.mergeProfile(local, mapOf("avatarUrl" to "https://new"))
+        assertEquals("https://new", newAvatar.avatarUrl)
+        assertNull(newAvatar.avatarLocalPath)
     }
 }
