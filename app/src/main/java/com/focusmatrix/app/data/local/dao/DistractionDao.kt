@@ -30,6 +30,12 @@ interface DistractionDao {
     suspend fun getById(id: Long): DistractionEntity?
 
     @Query("SELECT * FROM distractions WHERE sessionId = :sessionId ORDER BY offsetSeconds")
+    suspend fun getForSession(sessionId: Long): List<DistractionEntity>
+
+    @Query("UPDATE distractions SET syncStatus = 'SYNCED' WHERE sessionId = :sessionId")
+    suspend fun markSyncedForSession(sessionId: Long)
+
+    @Query("SELECT * FROM distractions WHERE sessionId = :sessionId ORDER BY offsetSeconds")
     fun observeForSession(sessionId: Long): Flow<List<DistractionEntity>>
 
     @Query("SELECT * FROM distractions WHERE occurredAt >= :from AND occurredAt < :to")

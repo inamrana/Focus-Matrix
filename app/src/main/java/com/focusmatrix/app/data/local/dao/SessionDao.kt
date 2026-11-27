@@ -9,7 +9,6 @@ import androidx.room.Update
 import com.focusmatrix.app.data.local.entity.SessionEntity
 import com.focusmatrix.app.data.local.entity.SessionSummary
 import com.focusmatrix.app.data.local.entity.SessionWithDetails
-import com.focusmatrix.app.data.local.entity.SyncStatus
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -83,9 +82,26 @@ interface SessionDao {
     @Query("SELECT COUNT(*) FROM sessions")
     suspend fun count(): Int
 
-    @Query("SELECT COUNT(*) FROM sessions WHERE syncStatus = :status")
-    fun observeCountByStatus(status: SyncStatus = SyncStatus.PENDING): Flow<Int>
+    /** Finished sessions waiting to be uploaded (a running session has endTime == startTime). */
+    @Query("SELECT COUNT(*) FROM sessions WHERE syncStatus = 'PENDING' AND endTime > startTime")
+    fun observePendingCount(): Flow<Int>
 
-    @Query("SELECT * FROM sessions WHERE syncStatus = :status")
-    suspend fun getByStatus(status: SyncStatus = SyncStatus.PENDING): List<SessionEntity>
+    @Query("SELECT * FROM sessions WHERE syncStatus = 'PENDING' AND endTime > startTime")
+    suspend fun getPendingFinished(): List<SessionEntity>
+
+    @Query("SELECT * FROM sessions WHERE remoteId = :remoteId LIMIT 1")
+    suspend fun getByRemoteId(remoteId: String): SessionEntity?
+
+    /** Marks a row synced only if it hasn't been edited since the upload started. */
+    @Query("UPDATE sessions SET syncStatus = 'SYNCED', remoteId = :remoteId WHERE id = :id AND updatedAt = :updatedAt")
+    suspend fun markSynced(id: Long, remoteId: String, updatedAt: Long): Int
+
+    @Query("UPDATE sessions SET remoteId = :remoteId WHERE id = :id")
+    suspend fun setRemoteId(id: Long, remoteId: String)
+
+    @Query("UPDATE sessions SET syncStatus = 'PENDING', updatedAt = :now WHERE id = (SELECT sessionId FROM distractions WHERE id = :distractionId)")
+    suspend fun markPendingForDistraction(distractionId: Long, now: Long = System.currentTimeMillis())
+
+    @Query("UPDATE sessions SET syncStatus = 'PENDING', updatedAt = :now WHERE id = :id")
+    suspend fun markPending(id: Long, now: Long = System.currentTimeMillis())
 }

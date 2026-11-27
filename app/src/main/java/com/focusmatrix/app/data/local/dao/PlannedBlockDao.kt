@@ -36,6 +36,12 @@ interface PlannedBlockDao {
     @Query("SELECT * FROM planned_blocks WHERE startTime >= :now AND reminderEnabled = 1")
     suspend fun getUpcomingWithReminders(now: Long): List<PlannedBlockEntity>
 
+    @Query("SELECT * FROM planned_blocks WHERE remoteId = :remoteId LIMIT 1")
+    suspend fun getByRemoteId(remoteId: String): PlannedBlockEntity?
+
+    @Query("UPDATE planned_blocks SET syncStatus = 'SYNCED', remoteId = :remoteId WHERE id = :id")
+    suspend fun markSynced(id: Long, remoteId: String)
+
     @Query("SELECT * FROM planned_blocks WHERE syncStatus = :status")
     suspend fun getByStatus(status: SyncStatus = SyncStatus.PENDING): List<PlannedBlockEntity>
 }

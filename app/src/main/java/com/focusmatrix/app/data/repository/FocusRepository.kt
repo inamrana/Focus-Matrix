@@ -10,14 +10,23 @@ import com.focusmatrix.app.data.local.entity.SessionSummary
 import com.focusmatrix.app.data.local.entity.SessionWithDetails
 import com.focusmatrix.app.data.local.entity.SyncStatus
 import com.focusmatrix.app.data.local.entity.UserProfileEntity
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withContext
 
 /**
  * Single source of truth for the UI. Everything is read from Room first
  * (offline-first); cloud sync writes into the same tables later.
  */
 class FocusRepository(private val db: FocusDatabase) {
+
+    /** Called after every local write that needs uploading, so a background sync can be scheduled. */
+    var onLocalChange: (() -> Unit)? = null
+
+    private fun changed() {
+        onLocalChange?.invoke()
+    }
 
     private val sessionDao = db.sessionDao()
     private val distractionDao = db.distractionDao()
@@ -57,16 +66,18 @@ class FocusRepository(private val db: FocusDatabase) {
             distractionDao.insertAll(distractions.map { it.copy(sessionId = id) })
         }
         id
-    }
+    }.also { changed() }
 
-    suspend fun updateSession(session: SessionEntity) =
+    suspend fun updateSession(session: SessionEntity) {
         sessionDao.update(session.copy(syncStatus = SyncStatus.PENDING, updatedAt = System.currentTimeMillis()))
+        changed()
+    }
 
     suspend fun deleteSession(session: SessionEntity) = sessionDao.delete(session)
 
     suspend fun sessionCount(): Int = sessionDao.count()
 
-    fun observePendingSyncCount(): Flow<Int> = sessionDao.observeCountByStatus(SyncStatus.PENDING)
+    fun observePendingSyncCount(): Flow<Int> = sessionDao.observePendingCount()
 
     // ---------- Distractions ----------
 
@@ -74,9 +85,16 @@ class FocusRepository(private val db: FocusDatabase) {
 
     suspend fun updateDistraction(distraction: DistractionEntity) = distractionDao.update(distraction)
 
-    suspend fun setDistractionAway(id: Long, seconds: Int) = distractionDao.setSecondsAway(id, seconds)
+    suspend fun setDistractionAway(id: Long, seconds: Int) {
+        distractionDao.setSecondsAway(id, seconds)
+        sessionDao.markPendingForDistraction(id)
+    }
 
-    suspend fun setDistractionReason(id: Long, reason: String?) = distractionDao.setReason(id, reason)
+    suspend fun setDistractionReason(id: Long, reason: String?) {
+        distractionDao.setReason(id, reason)
+        sessionDao.markPendingForDistraction(id)
+        changed()
+    }
 
     suspend fun getDistraction(id: Long): DistractionEntity? = distractionDao.getById(id)
 
@@ -97,10 +115,13 @@ class FocusRepository(private val db: FocusDatabase) {
     fun observeBlocks(from: Long, to: Long): Flow<List<PlannedBlockEntity>> =
         blockDao.observeBetween(from, to)
 
-    suspend fun addBlock(block: PlannedBlockEntity): Long = blockDao.insert(block)
+    suspend fun addBlock(block: PlannedBlockEntity): Long =
+        blockDao.insert(block.copy(syncStatus = SyncStatus.PENDING)).also { changed() }
 
-    suspend fun updateBlock(block: PlannedBlockEntity) =
+    suspend fun updateBlock(block: PlannedBlockEntity) {
         blockDao.update(block.copy(syncStatus = SyncStatus.PENDING))
+        changed()
+    }
 
     suspend fun deleteBlock(block: PlannedBlockEntity) = blockDao.delete(block)
 
@@ -113,10 +134,25 @@ class FocusRepository(private val db: FocusDatabase) {
 
     suspend fun ensureProfile() = profileDao.insertIfMissing(UserProfileEntity())
 
-    suspend fun saveProfile(profile: UserProfileEntity) =
+    suspend fun saveProfile(profile: UserProfileEntity) {
         profileDao.upsert(profile.copy(syncStatus = SyncStatus.PENDING))
+        changed()
+    }
 
-    // ---------- Bulk (seeding / cloud restore) ----------
+    /** Local-only profile write (sign-in bookkeeping) that shouldn't trigger an upload by itself. */
+    suspend fun saveProfileLocal(profile: UserProfileEntity) = profileDao.upsert(profile)
 
-    suspend fun insertBlocks(blocks: List<PlannedBlockEntity>) = blockDao.insertAll(blocks)
+    // ---------- Bulk (seeding / cloud restore / sign-out) ----------
+
+    suspend fun insertBlocks(blocks: List<PlannedBlockEntity>) {
+        blockDao.insertAll(blocks)
+        changed()
+    }
+
+    /** Removes every local row (used when a different account signs in, or on sign-out). */
+    suspend fun clearAllLocalData() {
+        // clearAllTables() is blocking and runs its own transaction, so keep it off the main thread.
+        withContext(Dispatchers.IO) { db.clearAllTables() }
+        profileDao.insertIfMissing(UserProfileEntity())
+    }
 }
