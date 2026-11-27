@@ -1,9 +1,19 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.ksp)
     alias(libs.plugins.google.services)
 }
+
+// Cloudinary settings live in local.properties (not committed); see README.
+val localProps = Properties().apply {
+    val f = rootProject.file("local.properties")
+    if (f.exists()) f.inputStream().use { load(it) }
+}
+fun localProp(key: String): String =
+    localProps.getProperty(key) ?: (project.findProperty(key) as String?) ?: System.getenv(key.uppercase().replace('.', '_')) ?: ""
 
 android {
     namespace = "com.focusmatrix.app"
@@ -17,6 +27,10 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        // Unsigned upload preset: lets the app upload images without shipping an API secret.
+        buildConfigField("String", "CLOUDINARY_CLOUD_NAME", "\"${localProp("cloudinary.cloudName")}\"")
+        buildConfigField("String", "CLOUDINARY_UPLOAD_PRESET", "\"${localProp("cloudinary.uploadPreset")}\"")
     }
 
     buildTypes {
@@ -73,6 +87,13 @@ dependencies {
 
     // Background sync when the network comes back
     implementation(libs.androidx.work.runtime.ktx)
+
+    // Image upload (Retrofit multipart POST to Cloudinary) and loading (Glide GET + cache)
+    implementation(libs.retrofit)
+    implementation(libs.retrofit.converter.gson)
+    implementation(libs.okhttp.logging)
+    implementation(libs.glide)
+    implementation(libs.androidx.exifinterface)
 
     testImplementation(libs.junit)
 }
