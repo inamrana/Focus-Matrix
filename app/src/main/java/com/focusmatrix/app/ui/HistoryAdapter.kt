@@ -13,7 +13,11 @@ import androidx.recyclerview.widget.RecyclerView
 import com.focusmatrix.app.R
 import com.focusmatrix.app.data.local.entity.SessionSummary
 import com.focusmatrix.app.data.local.entity.SyncStatus
+import com.focusmatrix.app.util.CloudinaryUrls
 import com.focusmatrix.app.util.TimeFormat
+import com.bumptech.glide.Glide
+import com.bumptech.glide.load.resource.bitmap.CenterCrop
+import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 
 /** Day headers + session cards for the History screen. */
 class HistoryAdapter(
@@ -50,6 +54,7 @@ class HistoryAdapter(
         private val subject: TextView = view.findViewById(R.id.tvItemSubject)
         private val meta: TextView = view.findViewById(R.id.tvItemMeta)
         private val sync: ImageView = view.findViewById(R.id.ivItemSync)
+        private val thumb: ImageView = view.findViewById(R.id.ivItemThumb)
 
         fun bind(item: SessionSummary) {
             val s = item.session
@@ -67,6 +72,19 @@ class HistoryAdapter(
             )
             if (item.photoCount > 0) parts += if (item.photoCount == 1) "1 note" else "${item.photoCount} notes"
             meta.text = parts.joinToString(" · ")
+
+            // First note photo: local file, or the Cloudinary thumbnail (Glide GET, cached on disk).
+            val thumbPx = PhotoViews.dp(ctx, 40)
+            val src = PhotoViews.source(item.firstPhotoPath, item.firstPhotoUrl) { CloudinaryUrls.thumbnail(it, thumbPx * 2) }
+            if (src == null) {
+                Glide.with(thumb).clear(thumb)
+                thumb.visibility = View.GONE
+            } else {
+                thumb.visibility = View.VISIBLE
+                Glide.with(thumb).load(src)
+                    .transform(CenterCrop(), RoundedCorners(PhotoViews.dp(ctx, 8)))
+                    .into(thumb)
+            }
 
             val synced = s.syncStatus == SyncStatus.SYNCED
             sync.imageTintList = ColorStateList.valueOf(

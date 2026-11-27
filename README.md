@@ -97,3 +97,9 @@ This submission provides the complete frontend UI with seamless screen-to-screen
 2. Select **Open** and choose the directory `SMD FINAL`.
 3. Allow Gradle to sync dependencies.
 4. Run on an Android Emulator (API 26+) or a connected physical Android device.
+5. **Photo uploads (optional):** add your Cloudinary settings to `local.properties` (this file is not committed):
+   ```properties
+   cloudinary.cloudName=<your cloud name>
+   cloudinary.uploadPreset=<your unsigned upload preset>
+   ```
+   Without them the app still runs; avatars and note photos simply stay on the phone.

@@ -50,8 +50,19 @@
                         android:textSize="28sp"
                         android:textStyle="bold" />
 
+                    <!-- Uploaded avatar, loaded with Glide over the initials -->
+                    <ImageView
+                        android:id="@+id/ivProfileAvatar"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:contentDescription="Profile picture"
+                        android:scaleType="centerCrop"
+                        android:visibility="gone" />
+
                     <!-- Small Camera Badge -->
                     <ImageView
+                        android:id="@+id/btnChangeAvatar"
+                        android:contentDescription="Change profile picture"
                         android:layout_width="32dp"
                         android:layout_height="32dp"
                         android:layout_gravity="bottom|end"

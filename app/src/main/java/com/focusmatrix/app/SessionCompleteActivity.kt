@@ -12,7 +12,11 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import com.focusmatrix.app.ui.PhotoPicker
+import com.focusmatrix.app.ui.PhotoViews
 import com.focusmatrix.app.data.local.entity.SessionWithDetails
 import com.focusmatrix.app.util.FocusScore
 import com.focusmatrix.app.util.TimeFormat
@@ -24,6 +28,7 @@ class SessionCompleteActivity : AppCompatActivity() {
 
     private val app get() = application as FocusMatrixApp
     private val sessionId by lazy { intent.getLongExtra(EXTRA_SESSION_ID, -1L) }
+    private val photoPicker = PhotoPicker(this) { uri -> addNotePhoto(this, app, sessionId, uri) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -32,8 +37,18 @@ class SessionCompleteActivity : AppCompatActivity() {
         // The running-session state is no longer needed; the database row is the source of truth now.
         app.sessionManager.reset()
 
-        findViewById<View>(R.id.btnAddPhotoNote).setOnClickListener {
-            Toast.makeText(this, "Snap photo of handwritten notes", Toast.LENGTH_SHORT).show()
+        // Note photos: saved on the phone at once, uploaded to Cloudinary by the sync worker.
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                app.repository.observeNotePhotos(sessionId).collect { photos ->
+                    findViewById<TextView>(R.id.tvCompletePhotoCount).text = PhotoViews.summary(photos)
+                    PhotoViews.renderStrip(
+                        findViewById(R.id.llCompletePhotos), photos,
+                        onAdd = { photoPicker.show("Snap your notes") },
+                        onLongPress = { confirmDeletePhoto(this@SessionCompleteActivity, app, it) }
+                    )
+                }
+            }
         }
 
         val btnSave = findViewById<Button>(R.id.btnSaveSession)

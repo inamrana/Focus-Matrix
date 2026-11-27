@@ -49,6 +49,16 @@
             android:textSize="13sp" />
     </LinearLayout>
 
+    <!-- First note photo of the session (local file or Cloudinary URL via Glide) -->
+    <ImageView
+        android:id="@+id/ivItemThumb"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:layout_marginEnd="12dp"
+        android:contentDescription="Note photo"
+        android:scaleType="centerCrop"
+        android:visibility="gone" />
+
     <ImageView
         android:id="@+id/ivItemSync"
         android:layout_width="18dp"

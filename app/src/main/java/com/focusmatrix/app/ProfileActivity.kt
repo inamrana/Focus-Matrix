@@ -1,8 +1,10 @@
 package com.focusmatrix.app
 
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.text.format.DateUtils
+import android.view.View
 import android.widget.CompoundButton
 import android.widget.SeekBar
 import android.widget.TextView
@@ -17,6 +19,9 @@ import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import com.focusmatrix.app.data.local.entity.UserProfileEntity
 import com.focusmatrix.app.data.sync.SyncWorker
+import com.focusmatrix.app.ui.PhotoPicker
+import com.focusmatrix.app.ui.PhotoViews
+import com.focusmatrix.app.util.ImageFiles
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import java.util.Locale
@@ -34,6 +39,8 @@ class ProfileActivity : AppCompatActivity() {
     private var lastPending = 0
     private var lastOnline = true
 
+    private val avatarPicker = PhotoPicker(this) { uri -> setAvatar(uri) }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_profile)
@@ -42,6 +49,10 @@ class ProfileActivity : AppCompatActivity() {
 
         findViewById<TextView>(R.id.btnSyncNow).setOnClickListener { syncNow() }
         findViewById<TextView>(R.id.btnSignOut).setOnClickListener { confirmSignOut() }
+        val changeAvatar = View.OnClickListener { chooseAvatar() }
+        findViewById<View>(R.id.tvProfileInitials).setOnClickListener(changeAvatar)
+        findViewById<View>(R.id.ivProfileAvatar).setOnClickListener(changeAvatar)
+        findViewById<View>(R.id.btnChangeAvatar).setOnClickListener(changeAvatar)
 
         bindSwitch(R.id.switchAutoSync) { p, on -> p.copy(autoSync = on) }
         bindSwitch(R.id.switchBlockReminders) { p, on -> p.copy(notifyBlockReminders = on) }
@@ -77,7 +88,8 @@ class ProfileActivity : AppCompatActivity() {
     }
 
     private fun renderProfile(p: UserProfileEntity) {
-        findViewById<TextView>(R.id.tvProfileInitials).text = p.initials
+        PhotoViews.bindAvatar(findViewById(R.id.ivProfileAvatar), findViewById(R.id.tvProfileInitials), p)
+        renderAvatarStatus(p)
         findViewById<TextView>(R.id.tvProfileName).text = p.name
         findViewById<TextView>(R.id.tvProfileEmail).text = p.email.ifBlank { app.auth.currentUser?.email.orEmpty() }
 
@@ -85,6 +97,51 @@ class ProfileActivity : AppCompatActivity() {
         setChecked(R.id.switchBlockReminders, p.notifyBlockReminders)
         setChecked(R.id.switchStreaks, p.notifyStreaks)
         setChecked(R.id.switchSyncAlerts, p.notifySyncAlerts)
+    }
+
+    /** "Photo uploading…" until Cloudinary has the avatar, then "Photo synced". */
+    private fun renderAvatarStatus(p: UserProfileEntity) {
+        val row = findViewById<View>(R.id.llPhotoStatus)
+        val text = findViewById<TextView>(R.id.tvPhotoStatus)
+        when {
+            p.avatarUrl != null -> { row.visibility = View.VISIBLE; text.text = "Photo synced" }
+            p.avatarLocalPath != null -> {
+                row.visibility = View.VISIBLE
+                text.text = if (lastOnline) "Photo uploading…" else "Photo uploads when online"
+            }
+            else -> row.visibility = View.GONE
+        }
+    }
+
+    private fun chooseAvatar() {
+        val hasAvatar = lastProfile.avatarLocalPath != null || lastProfile.avatarUrl != null
+        avatarPicker.show(
+            "Profile picture",
+            extra = if (hasAvatar) "Remove photo" to { removeAvatar() } else null
+        )
+    }
+
+    private fun setAvatar(uri: Uri) {
+        lifecycleScope.launch {
+            try {
+                val old = repo.getProfile().avatarLocalPath
+                val file = ImageFiles.importPhoto(this@ProfileActivity, uri, prefix = "avatar")
+                repo.setAvatar(file.absolutePath)
+                ImageFiles.delete(old)
+                app.requestSync(delaySeconds = 0, replace = true)
+            } catch (e: Exception) {
+                android.util.Log.w("ProfileActivity", "Avatar import failed", e)
+                toast("Couldn't use that photo: ${e.message}")
+            }
+        }
+    }
+
+    private fun removeAvatar() {
+        lifecycleScope.launch {
+            val old = repo.getProfile().avatarLocalPath
+            repo.setAvatar(null)
+            ImageFiles.delete(old)
+        }
     }
 
     private fun renderSync() {

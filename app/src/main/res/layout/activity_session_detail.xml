@@ -196,6 +196,20 @@
                 android:textColor="#374151"
                 android:textSize="13sp"
                 android:lineSpacingExtra="3dp" />
+
+            <!-- Note photos: local file first, cloud URL (Glide GET) otherwise -->
+            <HorizontalScrollView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:scrollbars="none">
+
+                <LinearLayout
+                    android:id="@+id/llDetailPhotos"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal" />
+            </HorizontalScrollView>
         </LinearLayout>
 
         <!-- Distraction Log Section -->

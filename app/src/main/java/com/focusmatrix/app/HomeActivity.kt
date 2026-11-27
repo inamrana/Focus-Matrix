@@ -16,6 +16,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.focusmatrix.app.ui.AppViewModelFactory
 import com.focusmatrix.app.ui.HomeUiState
 import com.focusmatrix.app.ui.HomeViewModel
+import com.focusmatrix.app.ui.PhotoViews
 import com.focusmatrix.app.util.TimeFormat
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
@@ -36,9 +37,9 @@ class HomeActivity : AppCompatActivity() {
         findViewById<View>(R.id.cardUpcomingSchedule).setOnClickListener {
             startActivity(Intent(this, PlannerActivity::class.java))
         }
-        findViewById<TextView>(R.id.btnHomeProfileAvatar).setOnClickListener {
-            startActivity(Intent(this, ProfileActivity::class.java))
-        }
+        val openProfile = View.OnClickListener { startActivity(Intent(this, ProfileActivity::class.java)) }
+        findViewById<TextView>(R.id.btnHomeProfileAvatar).setOnClickListener(openProfile)
+        findViewById<ImageView>(R.id.ivHomeAvatar).setOnClickListener(openProfile)
 
         val online = (application as FocusMatrixApp).networkMonitor.online
         lifecycleScope.launch {
@@ -52,7 +53,8 @@ class HomeActivity : AppCompatActivity() {
         val now = System.currentTimeMillis()
         findViewById<TextView>(R.id.tvHomeDate).text = TimeFormat.fullDay(now)
         findViewById<TextView>(R.id.tvHomeGreeting).text = TimeFormat.greeting(now)
-        findViewById<TextView>(R.id.btnHomeProfileAvatar).text = state.profile.initials
+        // Avatar: Glide loads the uploaded photo (cloud URL after a sign-in on a new phone).
+        PhotoViews.bindAvatar(findViewById(R.id.ivHomeAvatar), findViewById(R.id.btnHomeProfileAvatar), state.profile)
 
         // Sync pill: green "Synced", amber "N pending", or amber "Offline"
         val syncText = findViewById<TextView>(R.id.tvHomeSyncStatus)

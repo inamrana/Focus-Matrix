@@ -21,6 +21,8 @@ import com.focusmatrix.app.data.local.entity.SyncStatus
 import com.focusmatrix.app.data.local.entity.UploadStatus
 import com.focusmatrix.app.ui.AppViewModelFactory
 import com.focusmatrix.app.ui.DetailState
+import com.focusmatrix.app.ui.PhotoPicker
+import com.focusmatrix.app.ui.PhotoViews
 import com.focusmatrix.app.ui.SessionDetailViewModel
 import com.focusmatrix.app.util.TimeFormat
 import kotlinx.coroutines.launch
@@ -29,6 +31,9 @@ import java.util.Locale
 class SessionDetailActivity : AppCompatActivity() {
 
     private val sessionId: Long by lazy { intent.getLongExtra(EXTRA_SESSION_ID, -1L) }
+
+    private val app get() = application as FocusMatrixApp
+    private val photoPicker = PhotoPicker(this) { uri -> addNotePhoto(this, app, sessionId, uri) }
 
     private val viewModel: SessionDetailViewModel by viewModels {
         AppViewModelFactory.sessionDetail(sessionId)
@@ -86,6 +91,11 @@ class SessionDetailActivity : AppCompatActivity() {
             1 -> "1 photo · $where"
             else -> "${photos.size} photos · $where"
         }
+        PhotoViews.renderStrip(
+            findViewById(R.id.llDetailPhotos), photos,
+            onAdd = { photoPicker.show("Add a photo of your notes") },
+            onLongPress = { confirmDeletePhoto(this, app, it) }
+        )
 
         renderDistractions(details.distractions)
     }
