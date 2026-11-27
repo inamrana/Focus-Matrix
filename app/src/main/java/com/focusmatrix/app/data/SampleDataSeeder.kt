@@ -12,7 +12,8 @@ import kotlin.random.Random
 
 /**
  * Debug-only demo data so every screen has something to show on a fresh emulator.
- * Only runs when the database has no sessions; never runs in release builds.
+ * Offered after signing in to an empty account (never in release builds); the rows are
+ * PENDING so they upload like real sessions and demonstrate cloud sync.
  */
 object SampleDataSeeder {
 
@@ -26,8 +27,7 @@ object SampleDataSeeder {
         ""
     )
 
-    suspend fun seedIfEmpty(repo: FocusRepository) {
-        if (repo.sessionCount() > 0) return
+    suspend fun seed(repo: FocusRepository) {
         val rnd = Random(4039)
         val today = TimeFormat.startOfDay()
         val now = System.currentTimeMillis()
@@ -62,8 +62,7 @@ object SampleDataSeeder {
                         proximityNearBefore = true,
                         proximityNearAfter = false,
                         reason = reasons[rnd.nextInt(reasons.size)],
-                        secondsAway = secs,
-                        syncStatus = SyncStatus.SYNCED
+                        secondsAway = secs
                     )
                 }
 
@@ -76,7 +75,7 @@ object SampleDataSeeder {
                         focusedSeconds = focused,
                         focusScore = FocusScore.compute(target, focused, pickups, away.sum()),
                         quickNote = notes[rnd.nextInt(notes.size)],
-                        syncStatus = if (back == 0 && i == count - 1) SyncStatus.PENDING else SyncStatus.SYNCED
+                        syncStatus = SyncStatus.PENDING
                     ),
                     distractions
                 )
@@ -92,8 +91,5 @@ object SampleDataSeeder {
             )
         )
 
-        repo.saveProfile(
-            repo.getProfile().copy(name = "Inam ul Haq", email = "student@nu.edu.pk")
-        )
     }
 }

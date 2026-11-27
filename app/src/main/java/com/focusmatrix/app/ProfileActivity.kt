@@ -2,18 +2,37 @@ package com.focusmatrix.app
 
 import android.content.Intent
 import android.os.Bundle
+import android.text.format.DateUtils
+import android.widget.CompoundButton
 import android.widget.SeekBar
 import android.widget.TextView
 import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.widget.SwitchCompat
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import androidx.work.WorkInfo
+import androidx.work.WorkManager
+import com.focusmatrix.app.data.local.entity.UserProfileEntity
+import com.focusmatrix.app.data.sync.SyncWorker
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import java.util.Locale
 import kotlin.math.roundToInt
 
+/** Screen 11: account, cloud sync status and preferences. */
 class ProfileActivity : AppCompatActivity() {
 
-    private val repo get() = (application as FocusMatrixApp).repository
+    private val app get() = application as FocusMatrixApp
+    private val repo get() = app.repository
+
+    /** Latest sync worker state, shown in the sync status line. */
+    private var syncState: WorkInfo.State? = null
+    private var lastProfile = UserProfileEntity()
+    private var lastPending = 0
+    private var lastOnline = true
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -21,19 +40,123 @@ class ProfileActivity : AppCompatActivity() {
 
         NavigationHelper.setupBottomNav(this, NavigationHelper.Tab.PROFILE)
 
-        findViewById<TextView>(R.id.btnSyncNow).setOnClickListener {
-            Toast.makeText(this, "Syncing sessions with cloud...", Toast.LENGTH_SHORT).show()
-        }
+        findViewById<TextView>(R.id.btnSyncNow).setOnClickListener { syncNow() }
+        findViewById<TextView>(R.id.btnSignOut).setOnClickListener { confirmSignOut() }
 
-        findViewById<TextView>(R.id.btnSignOut).setOnClickListener {
-            val intent = Intent(this, SignInActivity::class.java).apply {
-                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+        bindSwitch(R.id.switchAutoSync) { p, on -> p.copy(autoSync = on) }
+        bindSwitch(R.id.switchBlockReminders) { p, on -> p.copy(notifyBlockReminders = on) }
+        bindSwitch(R.id.switchStreaks) { p, on -> p.copy(notifyStreaks = on) }
+        bindSwitch(R.id.switchSyncAlerts) { p, on -> p.copy(notifySyncAlerts = on) }
+        setupSensitivity()
+
+        WorkManager.getInstance(this)
+            .getWorkInfosForUniqueWorkLiveData(SyncWorker.UNIQUE_NAME)
+            .observe(this) { infos ->
+                val info = infos.firstOrNull()
+                val previous = syncState
+                syncState = info?.state
+                if (previous == WorkInfo.State.RUNNING && info?.state == WorkInfo.State.FAILED) {
+                    toast("Sync failed: ${info.outputData.getString(SyncWorker.KEY_ERROR) ?: "unknown error"}")
+                }
+                renderSync()
             }
-            startActivity(intent)
+
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                combine(repo.observeProfile(), repo.observePendingSyncCount(), app.networkMonitor.online) { p, n, o ->
+                    Triple(p, n, o)
+                }.collect { (profile, pending, online) ->
+                    lastProfile = profile
+                    lastPending = pending
+                    lastOnline = online
+                    renderProfile(profile)
+                    renderSync()
+                }
+            }
+        }
+    }
+
+    private fun renderProfile(p: UserProfileEntity) {
+        findViewById<TextView>(R.id.tvProfileInitials).text = p.initials
+        findViewById<TextView>(R.id.tvProfileName).text = p.name
+        findViewById<TextView>(R.id.tvProfileEmail).text = p.email.ifBlank { app.auth.currentUser?.email.orEmpty() }
+
+        setChecked(R.id.switchAutoSync, p.autoSync)
+        setChecked(R.id.switchBlockReminders, p.notifyBlockReminders)
+        setChecked(R.id.switchStreaks, p.notifyStreaks)
+        setChecked(R.id.switchSyncAlerts, p.notifySyncAlerts)
+    }
+
+    private fun renderSync() {
+        val last = lastProfile.lastSyncedAt?.let {
+            "Last synced " + DateUtils.getRelativeTimeSpanString(it, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS)
+        } ?: "Not synced yet"
+        val status = when {
+            syncState == WorkInfo.State.RUNNING -> "Syncing…"
+            !lastOnline && lastPending > 0 -> "Offline · $lastPending waiting to upload"
+            !lastOnline -> "Offline · $last"
+            lastPending > 0 -> "$last · $lastPending pending"
+            else -> last
+        }
+        findViewById<TextView>(R.id.tvSyncStatus).text = status
+        findViewById<TextView>(R.id.btnSyncNow).apply {
+            isEnabled = syncState != WorkInfo.State.RUNNING
+            alpha = if (isEnabled) 1f else 0.5f
+        }
+    }
+
+    private fun syncNow() {
+        if (!lastOnline) {
+            toast("You're offline. Sessions stay on this phone and upload when you reconnect.")
+        }
+        app.requestSync(delaySeconds = 0, replace = true)
+    }
+
+    private fun confirmSignOut() {
+        lifecycleScope.launch {
+            if (app.sessionManager.state.value.isActive) {
+                toast("End your focus session before signing out.")
+                return@launch
+            }
+            val pending = app.accountManager.pendingCount()
+            val warning = when {
+                pending == 0 -> "Your sessions are saved in the cloud and will come back when you sign in again."
+                lastOnline -> "$pending session(s) will be uploaded first."
+                else -> "You're offline: $pending session(s) haven't been uploaded and will be lost from this phone."
+            }
+            AlertDialog.Builder(this@ProfileActivity)
+                .setTitle("Sign out?")
+                .setMessage(warning)
+                .setPositiveButton("Sign out") { _, _ -> signOut() }
+                .setNegativeButton("Cancel", null)
+                .show()
+        }
+    }
+
+    private fun signOut() {
+        lifecycleScope.launch {
+            if (!app.accountManager.signOut()) {
+                toast("End your focus session before signing out.")
+                return@launch
+            }
+            startActivity(Intent(this@ProfileActivity, SignInActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+            })
             finish()
         }
+    }
 
-        setupSensitivity()
+    /** Persists a switch to the profile (which marks it for upload). Ignores programmatic changes. */
+    private fun bindSwitch(id: Int, update: (UserProfileEntity, Boolean) -> UserProfileEntity) {
+        findViewById<SwitchCompat>(id).setOnCheckedChangeListener { button: CompoundButton, on: Boolean ->
+            if (!button.isPressed) return@setOnCheckedChangeListener
+            lifecycleScope.launch { repo.saveProfile(update(repo.getProfile(), on)) }
+        }
+    }
+
+    private fun setChecked(id: Int, value: Boolean) {
+        val s = findViewById<SwitchCompat>(id)
+        if (s.isChecked != value) s.isChecked = value
     }
 
     /** Pickup sensitivity: the motion threshold (m/s²) the flip detector uses, 0.5–3.0 in 0.1 steps. */
@@ -60,6 +183,8 @@ class ProfileActivity : AppCompatActivity() {
             }
         })
     }
+
+    private fun toast(msg: String) = Toast.makeText(this, msg, Toast.LENGTH_LONG).show()
 
     private companion object {
         const val MIN_SENSITIVITY = 0.5f

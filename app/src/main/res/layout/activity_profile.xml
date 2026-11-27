@@ -40,6 +40,7 @@
                     android:layout_height="84dp">
 
                     <TextView
+                        android:id="@+id/tvProfileInitials"
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
                         android:background="@drawable/bg_gradient_avatar"
@@ -69,22 +70,26 @@
                     android:orientation="vertical">
 
                     <TextView
+                        android:id="@+id/tvProfileName"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Inam ul Haq"
+                        android:text="Student"
                         android:textColor="@color/text_white"
                         android:textSize="22sp"
                         android:textStyle="bold" />
 
                     <TextView
+                        android:id="@+id/tvProfileEmail"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:text="student@nu.edu.pk"
+                        android:text=""
                         android:textColor="@color/text_muted"
                         android:textSize="14sp" />
 
                     <LinearLayout
+                        android:id="@+id/llPhotoStatus"
+                        android:visibility="gone"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="6dp"
@@ -98,6 +103,7 @@
                             android:tint="@color/accent_green" />
 
                         <TextView
+                            android:id="@+id/tvPhotoStatus"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginStart="4dp"
@@ -148,10 +154,11 @@
                             android:textStyle="bold" />
 
                         <TextView
+                            android:id="@+id/tvSyncStatus"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
-                            android:text="Last synced 2 min ago · 1 pending"
+                            android:text="Not synced yet"
                             android:textColor="@color/text_muted"
                             android:textSize="12sp" />
                     </LinearLayout>

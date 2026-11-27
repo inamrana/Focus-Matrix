@@ -17,6 +17,7 @@ import com.focusmatrix.app.ui.AppViewModelFactory
 import com.focusmatrix.app.ui.HomeUiState
 import com.focusmatrix.app.ui.HomeViewModel
 import com.focusmatrix.app.util.TimeFormat
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 
 class HomeActivity : AppCompatActivity() {
@@ -39,27 +40,33 @@ class HomeActivity : AppCompatActivity() {
             startActivity(Intent(this, ProfileActivity::class.java))
         }
 
+        val online = (application as FocusMatrixApp).networkMonitor.online
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.state.collect { render(it) }
+                combine(viewModel.state, online) { s, o -> s to o }.collect { (s, o) -> render(s, o) }
             }
         }
     }
 
-    private fun render(state: HomeUiState) {
+    private fun render(state: HomeUiState, online: Boolean) {
         val now = System.currentTimeMillis()
         findViewById<TextView>(R.id.tvHomeDate).text = TimeFormat.fullDay(now)
         findViewById<TextView>(R.id.tvHomeGreeting).text = TimeFormat.greeting(now)
         findViewById<TextView>(R.id.btnHomeProfileAvatar).text = state.profile.initials
 
-        // Sync pill: green "Synced" or amber "N pending"
+        // Sync pill: green "Synced", amber "N pending", or amber "Offline"
         val syncText = findViewById<TextView>(R.id.tvHomeSyncStatus)
         val syncIcon = findViewById<ImageView>(R.id.ivHomeSyncIcon)
-        val colorRes = if (state.pendingSync == 0) R.color.accent_green else R.color.accent_amber
-        val color = ContextCompat.getColor(this, colorRes)
-        syncText.text = if (state.pendingSync == 0) "Synced" else "${state.pendingSync} pending"
+        val synced = state.pendingSync == 0
+        val color = ContextCompat.getColor(this, if (synced) R.color.accent_green else R.color.accent_amber)
+        syncText.text = when {
+            !online && !synced -> "Offline · ${state.pendingSync}"
+            !online -> "Offline"
+            synced -> "Synced"
+            else -> "${state.pendingSync} pending"
+        }
         syncText.setTextColor(color)
-        syncIcon.setImageResource(if (state.pendingSync == 0) R.drawable.ic_check else R.drawable.ic_sync)
+        syncIcon.setImageResource(if (synced) R.drawable.ic_check else R.drawable.ic_sync)
         syncIcon.imageTintList = ColorStateList.valueOf(color)
 
         findViewById<TextView>(R.id.tvTodayDeepWork).text = TimeFormat.duration(state.todayFocusedSeconds)
