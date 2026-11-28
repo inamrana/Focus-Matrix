@@ -1,6 +1,11 @@
 package com.focusmatrix.app
 
+import android.Manifest
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
 import android.net.Uri
 import android.os.Bundle
 import android.text.format.DateUtils
@@ -41,6 +46,20 @@ class ProfileActivity : AppCompatActivity() {
 
     private val avatarPicker = PhotoPicker(this) { uri -> setAvatar(uri) }
 
+    private val notificationPermission =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            if (!granted) toast("Notifications are blocked, so this setting won't show anything until you allow them.")
+        }
+
+    /** Turning a notification switch on asks for POST_NOTIFICATIONS (Android 13+) if it isn't granted yet. */
+    private fun askForNotifications(turningOn: Boolean) {
+        if (turningOn && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
+            runOnUiThread { notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS) }
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_profile)
@@ -55,9 +74,9 @@ class ProfileActivity : AppCompatActivity() {
         findViewById<View>(R.id.btnChangeAvatar).setOnClickListener(changeAvatar)
 
         bindSwitch(R.id.switchAutoSync) { p, on -> p.copy(autoSync = on) }
-        bindSwitch(R.id.switchBlockReminders) { p, on -> p.copy(notifyBlockReminders = on) }
-        bindSwitch(R.id.switchStreaks) { p, on -> p.copy(notifyStreaks = on) }
-        bindSwitch(R.id.switchSyncAlerts) { p, on -> p.copy(notifySyncAlerts = on) }
+        bindSwitch(R.id.switchBlockReminders) { p, on -> askForNotifications(on); p.copy(notifyBlockReminders = on) }
+        bindSwitch(R.id.switchStreaks) { p, on -> askForNotifications(on); p.copy(notifyStreaks = on) }
+        bindSwitch(R.id.switchSyncAlerts) { p, on -> askForNotifications(on); p.copy(notifySyncAlerts = on) }
         setupSensitivity()
 
         WorkManager.getInstance(this)

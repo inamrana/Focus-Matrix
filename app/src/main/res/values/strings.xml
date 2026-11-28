@@ -4,6 +4,7 @@
     <!-- History -->
     <string name="history_empty">No sessions yet.\nFlip your phone face-down to start your first one.</string>
     <string name="history_no_results">No sessions match “%1$s”.</string>
+    <string name="history_no_filter_results">No sessions match these filters.</string>
 
     <!-- Session detail -->
     <string name="detail_not_found">This session no longer exists.</string>
