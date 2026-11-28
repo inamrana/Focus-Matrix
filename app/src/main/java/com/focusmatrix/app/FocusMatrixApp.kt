@@ -8,10 +8,14 @@ import com.focusmatrix.app.data.repository.FocusRepository
 import com.focusmatrix.app.data.sync.NetworkMonitor
 import com.focusmatrix.app.data.sync.SyncRepository
 import com.focusmatrix.app.data.sync.SyncWorker
+import com.focusmatrix.app.notify.Notifications
+import com.focusmatrix.app.notify.ReminderScheduler
 import com.focusmatrix.app.session.FocusSessionManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 
 class FocusMatrixApp : Application() {
@@ -43,10 +47,27 @@ class FocusMatrixApp : Application() {
         networkMonitor = NetworkMonitor(this) { if (autoSync) requestSync(delaySeconds = 0) }
         networkMonitor.start()
 
+        Notifications.createChannels(this)
+
         appScope.launch {
             repository.ensureProfile()
             launch { repository.observeProfile().collect { autoSync = it.autoSync } }
+            launch { keepRemindersScheduled() }
             if (auth.isSignedIn && autoSync) requestSync()
+        }
+    }
+
+    /**
+     * Any change to planned blocks (added, edited, deleted, synced down from the cloud, wiped on
+     * sign-out) or to the notification switches re-runs the alarm scheduler.
+     */
+    private suspend fun keepRemindersScheduled() {
+        combine(repository.observeBlocksWithReminders(), repository.observeProfile()) { blocks, profile ->
+            Triple(blocks, profile.notifyBlockReminders, profile.notifyStreaks)
+        }.distinctUntilChanged().collect { (blocks, remindBlocks, remindStreaks) ->
+            val signedIn = auth.isSignedIn
+            ReminderScheduler.reconcile(this, blocks, signedIn && remindBlocks)
+            ReminderScheduler.scheduleStreakCheck(this, signedIn && remindStreaks)
         }
     }
 
