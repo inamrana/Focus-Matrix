@@ -99,6 +99,19 @@
                     android:text="Rating ▾"
                     android:textColor="@color/text_white"
                     android:textSize="14sp" />
+
+                <TextView
+                    android:id="@+id/chipFilterClear"
+                    android:layout_width="wrap_content"
+                    android:layout_height="36dp"
+                    android:layout_marginStart="8dp"
+                    android:background="@drawable/bg_chip_unselected"
+                    android:gravity="center"
+                    android:paddingHorizontal="14dp"
+                    android:text="Clear ✕"
+                    android:textColor="@color/accent_amber"
+                    android:textSize="14sp"
+                    android:visibility="gone" />
             </LinearLayout>
         </HorizontalScrollView>
     </LinearLayout>

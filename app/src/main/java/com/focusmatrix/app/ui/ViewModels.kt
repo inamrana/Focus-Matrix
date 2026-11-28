@@ -12,6 +12,8 @@ import com.focusmatrix.app.data.local.entity.SessionSummary
 import com.focusmatrix.app.data.local.entity.SessionWithDetails
 import com.focusmatrix.app.data.local.entity.UserProfileEntity
 import com.focusmatrix.app.data.repository.FocusRepository
+import com.focusmatrix.app.notify.ReminderScheduler
+import com.focusmatrix.app.util.HistoryFilter
 import com.focusmatrix.app.util.StatsCalculator
 import com.focusmatrix.app.util.TimeFormat
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -37,6 +39,10 @@ object AppViewModelFactory {
 
     fun stats(): ViewModelProvider.Factory = viewModelFactory {
         initializer { StatsViewModel(app().repository) }
+    }
+
+    fun planner(): ViewModelProvider.Factory = viewModelFactory {
+        initializer { PlannerViewModel(app().repository) }
     }
 
     fun sessionDetail(sessionId: Long): ViewModelProvider.Factory = viewModelFactory {
@@ -109,16 +115,27 @@ sealed interface HistoryRow {
 class HistoryViewModel(repo: FocusRepository) : ViewModel() {
 
     private val query = MutableStateFlow("")
+    private val _filter = MutableStateFlow(HistoryFilter())
+    val filter: StateFlow<HistoryFilter> = _filter
+
+    /** Subjects that appear in the history, for the subject filter. */
+    // Eagerly: read on demand when a dialog opens, so it must be filled without a collector.
+    val subjects: StateFlow<List<String>> = repo.observeSubjects()
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
     @OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
-    val rows: StateFlow<List<HistoryRow>?> = query
-        .debounce(150)
-        .flatMapLatest { repo.searchSessions(it) }
-        .map { group(it) }
+    val rows: StateFlow<List<HistoryRow>?> = combine(
+        query.debounce(150).flatMapLatest { repo.searchSessions(it) },
+        _filter
+    ) { results, f -> group(f.apply(results)) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     fun setQuery(text: String) {
         query.value = text
+    }
+
+    fun setFilter(f: HistoryFilter) {
+        _filter.value = f
     }
 
     private fun group(items: List<SessionSummary>): List<HistoryRow> {
@@ -159,16 +176,22 @@ data class StatsUiState(
     val changePercent: Int? = null,
     val bars: List<StatsCalculator.Bar> = emptyList(),
     val bestWindow: StatsCalculator.BestWindow? = null,
-    val subjects: List<StatsCalculator.SubjectShare> = emptyList()
+    val subjects: List<StatsCalculator.SubjectShare> = emptyList(),
+    val reasons: List<StatsCalculator.ReasonCount> = emptyList()
 )
 
 class StatsViewModel(repo: FocusRepository) : ViewModel() {
 
     private val range = MutableStateFlow(StatsCalculator.Range.WEEK)
 
-    val state: StateFlow<StatsUiState> = combine(range, repo.observeSessionSummaries()) { r, all ->
+    val state: StateFlow<StatsUiState> = combine(
+        range,
+        repo.observeSessionSummaries(),
+        repo.observeDistractions(0, Long.MAX_VALUE)
+    ) { r, all, distractions ->
         val now = System.currentTimeMillis()
-        val current = StatsCalculator.inRange(all, StatsCalculator.currentBounds(r, now))
+        val bounds = StatsCalculator.currentBounds(r, now)
+        val current = StatsCalculator.inRange(all, bounds)
         val prevBounds = StatsCalculator.previousBounds(r, now)
         val previous = prevBounds?.let { StatsCalculator.totals(StatsCalculator.inRange(all, it)) }
         val totals = StatsCalculator.totals(current)
@@ -179,11 +202,65 @@ class StatsViewModel(repo: FocusRepository) : ViewModel() {
             changePercent = previous?.let { StatsCalculator.percentChange(totals.focusedSeconds, it.focusedSeconds) },
             bars = StatsCalculator.bars(r, all, now),
             bestWindow = StatsCalculator.bestWindow(current),
-            subjects = StatsCalculator.subjectShares(current)
+            subjects = StatsCalculator.subjectShares(current),
+            reasons = StatsCalculator.reasonCounts(distractions, bounds)
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), StatsUiState())
 
     fun setRange(r: StatsCalculator.Range) {
         range.value = r
+    }
+}
+
+// ---------------------------------------------------------------- Planner
+
+data class PlannerUiState(
+    val selectedDay: Long,
+    /** Days shown in the date strip (start of each day), today first. */
+    val days: List<Long>,
+    /** [TimeFormat.dayIndex] of every strip day that has at least one block. */
+    val busyDays: Set<Long> = emptySet(),
+    /** Blocks on [selectedDay]; null until Room has answered. */
+    val blocks: List<PlannedBlockEntity>? = null,
+    /** The next block whose reminder will fire, for the preview card. */
+    val nextReminder: PlannedBlockEntity? = null,
+    val remindersOn: Boolean = true
+)
+
+class PlannerViewModel(repo: FocusRepository) : ViewModel() {
+
+    private val today = TimeFormat.startOfDay()
+    private val days = (0 until STRIP_DAYS).map { TimeFormat.addDays(today, it) }
+    private val selectedDay = MutableStateFlow(today)
+
+    /** Subjects already used in sessions, offered as suggestions in the add / edit form. */
+    // Eagerly: read on demand when the form opens, so it must be filled without a collector.
+    val subjects: StateFlow<List<String>> = repo.observeSubjects()
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private val dayBlocks = selectedDay.flatMapLatest { day -> repo.observeBlocks(day, TimeFormat.addDays(day, 1)) }
+
+    private val busyDays = repo.observeBlocks(today, TimeFormat.addDays(today, STRIP_DAYS))
+        .map { blocks -> blocks.map { TimeFormat.dayIndex(it.startTime) }.toSet() }
+
+    /** First block whose reminder is still to come (one already shown isn't "next"). */
+    private val nextReminder = repo.observeBlocksWithReminders().map { blocks ->
+        val now = System.currentTimeMillis()
+        blocks.firstOrNull { it.startTime - ReminderScheduler.LEAD_MINUTES * 60_000L > now }
+    }
+
+    val state: StateFlow<PlannerUiState> = combine(
+        selectedDay, dayBlocks, busyDays, nextReminder, repo.observeProfile()
+    ) { day, blocks, busy, next, profile ->
+        PlannerUiState(day, days, busy, blocks, next, profile.notifyBlockReminders)
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), PlannerUiState(today, days))
+
+    fun selectDay(day: Long) {
+        selectedDay.value = TimeFormat.startOfDay(day)
+    }
+
+    companion object {
+        const val STRIP_DAYS = 21
     }
 }
