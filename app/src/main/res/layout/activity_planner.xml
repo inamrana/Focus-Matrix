@@ -22,9 +22,9 @@
                 android:layout_width="44dp"
                 android:layout_height="44dp"
                 android:background="@drawable/bg_button_secondary"
+                android:contentDescription="Back"
                 android:src="@drawable/ic_arrow_back"
-                android:tint="@color/text_white"
-                android:contentDescription="Back" />
+                android:tint="@color/text_white" />
 
             <TextView
                 android:layout_width="wrap_content"
@@ -43,425 +43,148 @@
                 android:layout_height="44dp"
                 android:layout_alignParentEnd="true"
                 android:background="@drawable/bg_button_primary"
+                android:contentDescription="Add block"
                 android:src="@drawable/ic_add"
-                android:tint="@color/text_on_accent"
-                android:contentDescription="Add Block" />
+                android:tint="@color/text_on_accent" />
         </RelativeLayout>
 
-        <!-- Horizontal Calendar Strip -->
+        <!-- Date strip: today and the next three weeks, filled in code -->
         <HorizontalScrollView
+            android:id="@+id/hsvPlannerDays"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
             android:scrollbars="none">
 
             <LinearLayout
+                android:id="@+id/llPlannerDays"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal">
-
-                <!-- M 9 -->
-                <LinearLayout
-                    android:layout_width="44dp"
-                    android:layout_height="64dp"
-                    android:background="@drawable/bg_card_dark"
-                    android:gravity="center"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="M"
-                        android:textColor="@color/text_muted"
-                        android:textSize="12sp" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:text="9"
-                        android:textColor="@color/text_white"
-                        android:textSize="17sp"
-                        android:textStyle="bold" />
-                </LinearLayout>
-
-                <!-- T 10 -->
-                <LinearLayout
-                    android:layout_width="44dp"
-                    android:layout_height="64dp"
-                    android:layout_marginStart="6dp"
-                    android:background="@drawable/bg_card_dark"
-                    android:gravity="center"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="T"
-                        android:textColor="@color/text_muted"
-                        android:textSize="12sp" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:text="10"
-                        android:textColor="@color/text_white"
-                        android:textSize="17sp"
-                        android:textStyle="bold" />
-                </LinearLayout>
-
-                <!-- W 11 -->
-                <LinearLayout
-                    android:layout_width="44dp"
-                    android:layout_height="64dp"
-                    android:layout_marginStart="6dp"
-                    android:background="@drawable/bg_card_dark"
-                    android:gravity="center"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="W"
-                        android:textColor="@color/text_muted"
-                        android:textSize="12sp" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:text="11"
-                        android:textColor="@color/text_white"
-                        android:textSize="17sp"
-                        android:textStyle="bold" />
-                </LinearLayout>
-
-                <!-- T 12 -->
-                <LinearLayout
-                    android:layout_width="44dp"
-                    android:layout_height="64dp"
-                    android:layout_marginStart="6dp"
-                    android:background="@drawable/bg_card_dark"
-                    android:gravity="center"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="T"
-                        android:textColor="@color/text_muted"
-                        android:textSize="12sp" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:text="12"
-                        android:textColor="@color/text_white"
-                        android:textSize="17sp"
-                        android:textStyle="bold" />
-                </LinearLayout>
-
-                <!-- F 13 (Active Selected) -->
-                <LinearLayout
-                    android:layout_width="44dp"
-                    android:layout_height="64dp"
-                    android:layout_marginStart="6dp"
-                    android:background="@drawable/bg_chip_selected"
-                    android:gravity="center"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="F"
-                        android:textColor="@color/text_on_accent"
-                        android:textSize="12sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:text="13"
-                        android:textColor="@color/text_on_accent"
-                        android:textSize="17sp"
-                        android:textStyle="bold" />
-                </LinearLayout>
-
-                <!-- S 14 -->
-                <LinearLayout
-                    android:layout_width="44dp"
-                    android:layout_height="64dp"
-                    android:layout_marginStart="6dp"
-                    android:background="@drawable/bg_card_dark"
-                    android:gravity="center"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="S"
-                        android:textColor="@color/text_muted"
-                        android:textSize="12sp" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:text="14"
-                        android:textColor="@color/text_white"
-                        android:textSize="17sp"
-                        android:textStyle="bold" />
-                </LinearLayout>
-
-                <!-- S 15 -->
-                <LinearLayout
-                    android:layout_width="44dp"
-                    android:layout_height="64dp"
-                    android:layout_marginStart="6dp"
-                    android:background="@drawable/bg_card_dark"
-                    android:gravity="center"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="S"
-                        android:textColor="@color/text_muted"
-                        android:textSize="12sp" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:text="15"
-                        android:textColor="@color/text_white"
-                        android:textSize="17sp"
-                        android:textStyle="bold" />
-                </LinearLayout>
-            </LinearLayout>
+                android:orientation="horizontal" />
         </HorizontalScrollView>
 
-        <!-- Date Label -->
         <TextView
+            android:id="@+id/tvPlannerDate"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:text="Friday, 13 Nov"
+            android:text="Today"
             android:textColor="@color/text_muted"
             android:textSize="13sp"
             android:textStyle="bold" />
 
-        <!-- Block 1: 4:00 PM DSA -->
+        <!-- Blocks for the selected day (rows from item_planned_block) -->
         <LinearLayout
+            android:id="@+id/llPlannerBlocks"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+
+        <LinearLayout
+            android:id="@+id/llPlannerEmpty"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
             android:background="@drawable/bg_card_dark"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:padding="16dp">
-
-            <LinearLayout
-                android:layout_width="64dp"
-                android:layout_height="wrap_content"
-                android:orientation="vertical">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="4:00 PM"
-                    android:textColor="@color/text_white"
-                    android:textSize="17sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="45 min"
-                    android:textColor="@color/text_muted"
-                    android:textSize="12sp" />
-            </LinearLayout>
+            android:gravity="center"
+            android:orientation="vertical"
+            android:padding="22dp"
+            android:visibility="gone">
 
             <TextView
-                android:layout_width="0dp"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="14dp"
-                android:layout_weight="1"
-                android:text="DSA – graphs"
+                android:gravity="center"
+                android:text="Nothing planned for this day"
                 android:textColor="@color/text_white"
                 android:textSize="15sp"
                 android:textStyle="bold" />
 
-            <FrameLayout
-                android:layout_width="44dp"
-                android:layout_height="44dp"
-                android:background="@drawable/bg_chip_unselected">
-
-                <ImageView
-                    android:layout_width="20dp"
-                    android:layout_height="20dp"
-                    android:layout_gravity="center"
-                    android:src="@drawable/ic_bell"
-                    android:tint="@color/accent_lavender" />
-            </FrameLayout>
+            <TextView
+                android:id="@+id/btnPlannerEmptyAdd"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/bg_chip_selected"
+                android:gravity="center"
+                android:paddingHorizontal="18dp"
+                android:text="+ Plan a block"
+                android:textColor="@color/text_on_accent"
+                android:textSize="14sp"
+                android:textStyle="bold" />
         </LinearLayout>
 
-        <!-- Block 2: 8:30 PM DSA Revision (Upcoming - clickable to start) -->
-        <LinearLayout
-            android:id="@+id/cardPlannedBlockUpcoming"
-            android:layout_width="match_parent"
+        <TextView
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
-            android:background="@drawable/bg_card_dark"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:padding="16dp">
+            android:text="Tap a block to edit it · long-press to delete"
+            android:textColor="@color/text_muted"
+            android:textSize="12sp" />
 
-            <LinearLayout
-                android:layout_width="64dp"
-                android:layout_height="wrap_content"
-                android:orientation="vertical">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="8:30 PM"
-                    android:textColor="@color/text_white"
-                    android:textSize="17sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="50 min"
-                    android:textColor="@color/text_muted"
-                    android:textSize="12sp" />
-            </LinearLayout>
-
-            <TextView
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="14dp"
-                android:layout_weight="1"
-                android:text="DSA revision"
-                android:textColor="@color/text_white"
-                android:textSize="15sp"
-                android:textStyle="bold" />
-
-            <FrameLayout
-                android:id="@+id/btnStartPlannedBlock"
-                android:layout_width="44dp"
-                android:layout_height="44dp"
-                android:background="@drawable/bg_chip_unselected">
-
-                <ImageView
-                    android:layout_width="20dp"
-                    android:layout_height="20dp"
-                    android:layout_gravity="center"
-                    android:src="@drawable/ic_bell"
-                    android:tint="@color/accent_lavender" />
-            </FrameLayout>
-        </LinearLayout>
-
-        <!-- Block 3: 10:00 PM CS-4039 -->
+        <!-- Reminder preview + notification permission / exact alarm status -->
         <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:background="@drawable/bg_card_dark"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:padding="16dp">
-
-            <LinearLayout
-                android:layout_width="64dp"
-                android:layout_height="wrap_content"
-                android:orientation="vertical">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="10:00 PM"
-                    android:textColor="@color/text_white"
-                    android:textSize="17sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="25 min"
-                    android:textColor="@color/text_muted"
-                    android:textSize="12sp" />
-            </LinearLayout>
-
-            <TextView
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="14dp"
-                android:layout_weight="1"
-                android:text="CS-4039 – Room DB"
-                android:textColor="@color/text_white"
-                android:textSize="15sp"
-                android:textStyle="bold" />
-
-            <FrameLayout
-                android:layout_width="44dp"
-                android:layout_height="44dp"
-                android:background="@drawable/bg_chip_unselected">
-
-                <ImageView
-                    android:layout_width="20dp"
-                    android:layout_height="20dp"
-                    android:layout_gravity="center"
-                    android:src="@drawable/ic_bell"
-                    android:tint="@color/text_muted" />
-            </FrameLayout>
-        </LinearLayout>
-
-        <!-- Reminder Preview Card -->
-        <LinearLayout
+            android:id="@+id/cardReminderPreview"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="14dp"
             android:layout_marginBottom="24dp"
             android:background="@drawable/bg_card_dark"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
+            android:orientation="vertical"
             android:padding="16dp">
 
-            <ImageView
-                android:layout_width="22dp"
-                android:layout_height="22dp"
-                android:src="@drawable/ic_bell"
-                android:tint="@color/accent_lavender" />
-
             <LinearLayout
-                android:layout_width="0dp"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="12dp"
-                android:layout_weight="1"
-                android:orientation="vertical">
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Reminder preview"
-                    android:textColor="@color/text_white"
-                    android:textSize="14sp"
-                    android:textStyle="bold" />
+                <ImageView
+                    android:id="@+id/ivReminderBell"
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:src="@drawable/ic_bell"
+                    android:tint="@color/accent_lavender" />
 
-                <TextView
-                    android:layout_width="wrap_content"
+                <LinearLayout
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:text="“DSA revision starts in 10 min. Flip your phone face-down when you’re ready.”"
-                    android:textColor="@color/text_muted"
-                    android:textSize="13sp"
-                    android:lineSpacingExtra="2dp" />
+                    android:layout_marginStart="12dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/tvReminderTitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Next reminder"
+                        android:textColor="@color/text_white"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tvReminderPreview"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:lineSpacingExtra="2dp"
+                        android:text="No reminders set."
+                        android:textColor="@color/text_muted"
+                        android:textSize="13sp" />
+                </LinearLayout>
             </LinearLayout>
+
+            <TextView
+                android:id="@+id/tvReminderWarning"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/bg_status_amber_pill"
+                android:paddingHorizontal="12dp"
+                android:paddingVertical="8dp"
+                android:textColor="@color/accent_amber"
+                android:textSize="13sp"
+                android:visibility="gone" />
         </LinearLayout>
 
     </LinearLayout>

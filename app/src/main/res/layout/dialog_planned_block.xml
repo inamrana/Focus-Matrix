@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="24dp"
+        android:paddingTop="8dp">
+
+        <TextView
+            style="@style/PlannerFormLabel"
+            android:text="Subject" />
+
+        <AutoCompleteTextView
+            android:id="@+id/etBlockSubject"
+            style="@style/PlannerFormField"
+            android:completionThreshold="1"
+            android:hint="e.g. DSA"
+            android:inputType="textCapWords" />
+
+        <TextView
+            style="@style/PlannerFormLabel"
+            android:text="What will you work on? (optional)" />
+
+        <EditText
+            android:id="@+id/etBlockTitle"
+            style="@style/PlannerFormField"
+            android:hint="e.g. Graphs – BFS and DFS"
+            android:inputType="textCapSentences" />
+
+        <TextView
+            style="@style/PlannerFormLabel"
+            android:text="When" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/btnBlockDate"
+                style="@style/PlannerFormField"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:text="Mon, 30 Nov" />
+
+            <TextView
+                android:id="@+id/btnBlockTime"
+                style="@style/PlannerFormField"
+                android:layout_width="0dp"
+                android:layout_marginStart="8dp"
+                android:layout_weight="1"
+                android:text="4:00 PM" />
+        </LinearLayout>
+
+        <TextView
+            style="@style/PlannerFormLabel"
+            android:text="Length" />
+
+        <LinearLayout
+            android:id="@+id/llBlockDurations"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal" />
+
+        <androidx.appcompat.widget.SwitchCompat
+            android:id="@+id/switchBlockReminder"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:checked="true"
+            android:text="Remind me 10 min before"
+            android:textColor="@color/text_white"
+            android:textSize="15sp" />
+
+        <TextView
+            android:id="@+id/tvBlockError"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:textColor="@color/accent_amber"
+            android:textSize="13sp"
+            android:visibility="gone" />
+    </LinearLayout>
+</ScrollView>

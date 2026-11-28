@@ -54,6 +54,7 @@ class NewSessionActivity : AppCompatActivity() {
         findViewById<ImageButton>(R.id.btnBack).setOnClickListener { finish() }
 
         intent.getStringExtra(SessionExtras.SUBJECT)?.let { selectedSubject = it }
+        intent.getIntExtra(SessionExtras.TARGET_MINUTES, 0).takeIf { it > 0 }?.let { selectedDuration = it }
         setupChips()
 
         monitor = FocusSensorMonitor(this) { onReading(it) }
