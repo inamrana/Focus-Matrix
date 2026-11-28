@@ -108,6 +108,52 @@ class StatsActivity : AppCompatActivity() {
         findViewById<TextView>(R.id.tvStatsBestRating).text = best?.let { "avg rating ${it.avgScore}" } ?: "not enough data"
 
         renderSubjects(state.subjects)
+        renderReasons(state.reasons)
+    }
+
+    /** One row per reason: label, a bar scaled to the most common reason, and the count. */
+    private fun renderReasons(reasons: List<StatsCalculator.ReasonCount>) {
+        val list = findViewById<LinearLayout>(R.id.llReasons)
+        list.removeAllViews()
+        findViewById<TextView>(R.id.tvReasonsEmpty).visibility = if (reasons.isEmpty()) View.VISIBLE else View.GONE
+        val max = reasons.maxOfOrNull { it.count } ?: return
+        reasons.take(5).forEach { r ->
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { topMargin = dp(10) }
+            }
+            row.addView(TextView(this).apply {
+                text = r.reason
+                setTextColor(color(R.color.text_white))
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+                maxLines = 1
+                layoutParams = LinearLayout.LayoutParams(dp(140), LinearLayout.LayoutParams.WRAP_CONTENT)
+            })
+            val track = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                layoutParams = LinearLayout.LayoutParams(0, dp(8), 1f).apply { marginEnd = dp(10) }
+            }
+            track.addView(View(this).apply {
+                background = ContextCompat.getDrawable(
+                    this@StatsActivity,
+                    if (r.reason == StatsCalculator.NO_REASON) R.drawable.bg_chip_unselected else R.drawable.bg_button_amber
+                )
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, r.count.toFloat())
+            })
+            if (r.count < max) track.addView(View(this).apply {
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, (max - r.count).toFloat())
+            })
+            row.addView(track)
+            row.addView(TextView(this).apply {
+                text = r.count.toString()
+                setTextColor(color(R.color.text_muted))
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+            })
+            list.addView(row)
+        }
     }
 
     private fun renderBars(bars: List<StatsCalculator.Bar>) {

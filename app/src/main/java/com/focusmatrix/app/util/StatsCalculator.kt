@@ -1,5 +1,6 @@
 package com.focusmatrix.app.util
 
+import com.focusmatrix.app.data.local.entity.DistractionEntity
 import com.focusmatrix.app.data.local.entity.SessionSummary
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -36,6 +37,22 @@ object StatsCalculator {
     }
 
     data class SubjectShare(val subject: String, val seconds: Long, val fraction: Double)
+
+    data class ReasonCount(val reason: String, val count: Int)
+
+    const val NO_REASON = "Not given"
+
+    /**
+     * Distractions inside [bounds] grouped by the reason picked on the Distraction screen,
+     * most common first. Pickups with no reason count as [NO_REASON].
+     */
+    fun reasonCounts(distractions: List<DistractionEntity>, bounds: Pair<Long, Long>): List<ReasonCount> =
+        distractions
+            .filter { it.occurredAt >= bounds.first && it.occurredAt < bounds.second }
+            .groupingBy { it.reason?.trim()?.takeIf(String::isNotEmpty) ?: NO_REASON }
+            .eachCount()
+            .map { (reason, count) -> ReasonCount(reason, count) }
+            .sortedWith(compareByDescending<ReasonCount> { it.count }.thenBy { it.reason })
 
     fun totals(items: List<SessionSummary>): PeriodTotals = PeriodTotals(
         focusedSeconds = items.sumOf { it.session.focusedSeconds },
