@@ -117,6 +117,12 @@ class SyncRepository(
 
         val blockDao = db.plannedBlockDao()
         for (block in blockDao.getByStatus(SyncStatus.PENDING)) {
+            if (block.deleted) {
+                block.remoteId?.let { blocks(uid).document(it).delete().await() }
+                blockDao.hardDelete(block.id)
+                count++
+                continue
+            }
             val doc = block.remoteId?.let { blocks(uid).document(it) } ?: blocks(uid).document()
             doc.set(FirestoreMappers.blockToMap(block)).await()
             blockDao.markSynced(block.id, doc.id)

@@ -12,6 +12,7 @@ import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
 import com.focusmatrix.app.FocusMatrixApp
+import com.focusmatrix.app.notify.Notifications
 import java.util.concurrent.TimeUnit
 
 /**
@@ -25,11 +26,17 @@ class SyncWorker(context: Context, params: WorkerParameters) : CoroutineWorker(c
         val uid = app.auth.currentUser?.uid ?: return Result.success() // signed out: nothing to sync
         return try {
             val r = app.syncRepository.sync(uid)
+            Notifications.cancelSyncFailed(app)
             Result.success(workDataOf(KEY_UPLOADED to r.uploaded, KEY_DOWNLOADED to r.downloaded))
         } catch (e: Exception) {
             Log.w(TAG, "Sync failed (attempt ${runAttemptCount + 1})", e)
-            if (runAttemptCount < MAX_RETRIES) Result.retry()
-            else Result.failure(workDataOf(KEY_ERROR to (e.message ?: "Sync failed")))
+            if (runAttemptCount < MAX_RETRIES) {
+                Result.retry()
+            } else {
+                // Out of retries: tell the user (if they want sync alerts) that data is only on this phone.
+                if (app.repository.getProfile().notifySyncAlerts) Notifications.showSyncFailed(app, e.message)
+                Result.failure(workDataOf(KEY_ERROR to (e.message ?: "Sync failed")))
+            }
         }
     }
 

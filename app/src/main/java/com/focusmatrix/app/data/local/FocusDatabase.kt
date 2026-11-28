@@ -5,6 +5,8 @@ import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 import com.focusmatrix.app.data.local.dao.DistractionDao
 import com.focusmatrix.app.data.local.dao.NotePhotoDao
 import com.focusmatrix.app.data.local.dao.PlannedBlockDao
@@ -24,7 +26,7 @@ import com.focusmatrix.app.data.local.entity.UserProfileEntity
         PlannedBlockEntity::class,
         UserProfileEntity::class
     ],
-    version = 1,
+    version = 2,
     exportSchema = true
 )
 @TypeConverters(Converters::class)
@@ -39,6 +41,13 @@ abstract class FocusDatabase : RoomDatabase() {
     companion object {
         private const val DB_NAME = "focusmatrix.db"
 
+        /** v2: planner blocks get a "deleted" flag so deletes can be synced to the cloud. */
+        val MIGRATION_1_2 = object : Migration(1, 2) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE planned_blocks ADD COLUMN deleted INTEGER NOT NULL DEFAULT 0")
+            }
+        }
+
         @Volatile
         private var instance: FocusDatabase? = null
 
@@ -48,7 +57,7 @@ abstract class FocusDatabase : RoomDatabase() {
                     context.applicationContext,
                     FocusDatabase::class.java,
                     DB_NAME
-                ).build().also { instance = it }
+                ).addMigrations(MIGRATION_1_2).build().also { instance = it }
             }
     }
 }

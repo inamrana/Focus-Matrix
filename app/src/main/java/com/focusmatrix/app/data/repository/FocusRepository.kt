@@ -147,7 +147,19 @@ class FocusRepository(private val db: FocusDatabase) {
         changed()
     }
 
-    suspend fun deleteBlock(block: PlannedBlockEntity) = blockDao.delete(block)
+    suspend fun getBlock(id: Long): PlannedBlockEntity? = blockDao.getById(id)
+
+    fun observeBlocksWithReminders(): Flow<List<PlannedBlockEntity>> = blockDao.observeWithReminders()
+
+    /** A block that never reached the cloud is removed at once; otherwise the sync deletes it there first. */
+    suspend fun deleteBlock(block: PlannedBlockEntity) {
+        if (block.remoteId == null) {
+            blockDao.hardDelete(block.id)
+        } else {
+            blockDao.markDeleted(block.id)
+            changed()
+        }
+    }
 
     // ---------- Profile ----------
 
