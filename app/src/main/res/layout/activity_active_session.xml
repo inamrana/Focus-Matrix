@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/bg_dark"
@@ -27,7 +28,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
-            android:text="Face-down · locked in"
+            android:text="@string/active_face_down_locked_in"
             android:textColor="@color/accent_lavender"
             android:textSize="12sp"
             android:textStyle="bold" />
@@ -48,7 +49,7 @@
             android:id="@+id/tvActiveSubject"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="CS-4039 Mobile"
+            tools:text="CS-4039 Mobile"
             android:textColor="@color/text_white"
             android:textSize="24sp"
             android:textStyle="bold" />
@@ -58,7 +59,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:text="Deep work in progress"
+            android:text="@string/active_deep_work_in_progress"
             android:textColor="@color/text_secondary"
             android:textSize="14sp" />
     </LinearLayout>
@@ -89,7 +90,7 @@
                 android:id="@+id/tvTimerCountdown"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="32:14"
+                tools:text="32:14"
                 android:textColor="@color/text_white"
                 android:textSize="44sp"
                 android:textStyle="bold" />
@@ -99,7 +100,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:text="of 50:00"
+                tools:text="of 50:00"
                 android:textColor="@color/accent_lavender"
                 android:textSize="14sp"
                 android:textStyle="bold" />
@@ -127,7 +128,7 @@
                 android:id="@+id/tvActivePickups"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="1 Pickup"
+                tools:text="1 Pickup"
                 android:textColor="@color/accent_amber"
                 android:textSize="12sp"
                 android:textStyle="bold" />
@@ -145,7 +146,7 @@
                 android:id="@+id/tvActiveZ"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="-9.79 Z-accel"
+                tools:text="-9.79 Z-accel"
                 android:textColor="@color/text_secondary"
                 android:textSize="12sp" />
         </LinearLayout>
@@ -162,7 +163,7 @@
                 android:id="@+id/tvActiveProximity"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Near Proximity"
+                tools:text="Near Proximity"
                 android:textColor="@color/accent_green"
                 android:textSize="12sp" />
         </LinearLayout>
@@ -176,7 +177,7 @@
         android:layout_below="@+id/llTelemetryRow"
         android:layout_marginTop="16dp"
         android:gravity="center"
-        android:text="Screen stays off while face-down. Picking up or flipping the phone logs a distraction."
+        android:text="@string/active_screen_stays_off_while"
         android:textColor="@color/text_muted"
         android:textSize="12sp"
         android:lineSpacingExtra="2dp" />
@@ -196,7 +197,7 @@
             android:layout_marginEnd="8dp"
             android:layout_weight="1"
             android:background="@drawable/bg_button_secondary"
-            android:text="Pause"
+            android:text="@string/active_pause"
             android:textAllCaps="false"
             android:textColor="@color/accent_amber"
             android:textSize="14sp"
@@ -209,7 +210,7 @@
             android:layout_marginStart="8dp"
             android:layout_weight="1.2"
             android:background="@drawable/bg_button_primary"
-            android:text="End session"
+            android:text="@string/active_end_session"
             android:textAllCaps="false"
             android:textColor="@color/text_white"
             android:textSize="15sp"

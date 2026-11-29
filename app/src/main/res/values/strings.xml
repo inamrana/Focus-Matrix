@@ -14,4 +14,162 @@
     <string name="stats_label_week">Deep work this week</string>
     <string name="stats_label_month">Deep work, last 4 weeks</string>
     <string name="stats_label_all">Deep work, all time</string>
+
+    <!-- active (layouts) -->
+    <string name="active_face_down_locked_in">Face-down · locked in</string>
+    <string name="active_deep_work_in_progress">Deep work in progress</string>
+    <string name="active_screen_stays_off_while">Screen stays off while face-down. Picking up or flipping the phone logs a distraction.</string>
+    <string name="active_pause">Pause</string>
+    <string name="active_end_session">End session</string>
+
+    <!-- distraction (layouts) -->
+    <string name="distraction_phone_picked_up">Phone picked up</string>
+    <string name="distraction_accelerometer_z_axis">Accelerometer · Z-axis</string>
+    <string name="distraction_flipped">Flipped</string>
+    <string name="distraction_motion_spike">Motion spike</string>
+    <string name="distraction_exceeded">Exceeded</string>
+    <string name="distraction_proximity">Proximity</string>
+    <string name="distraction_uncovered">Uncovered</string>
+    <string name="distraction_what_pulled_you_away">What pulled you away? (optional)</string>
+    <string name="distraction_notification">Notification</string>
+    <string name="distraction_call">Call</string>
+    <string name="distraction_looked_something_up">Looked something up</string>
+    <string name="distraction_other">Other</string>
+    <string name="distraction_flip_the_phone_back">Flip the phone back face-down to resume. Timer is paused.</string>
+    <string name="distraction_resume_session">Resume session</string>
+
+    <!-- history (layouts) -->
+    <string name="history_title">History</string>
+    <string name="history_subject_all">Subject: All ▾</string>
+    <string name="history_any_time">Any time ▾</string>
+    <string name="history_rating">Rating ▾</string>
+    <string name="history_clear">Clear ✕</string>
+
+    <!-- home (layouts) -->
+    <string name="home_today">Today</string>
+    <string name="home_deep_work">Deep work</string>
+    <string name="home_sessions">Sessions</string>
+    <string name="home_pickups">Pickups</string>
+    <string name="home_focus_streak">Focus streak</string>
+    <string name="home_avg_focus_rating">Avg focus rating</string>
+    <string name="home_next_planned_block">Next planned block</string>
+    <string name="home_chevron">›</string>
+
+    <!-- new_session (layouts) -->
+    <string name="new_session_title">New session</string>
+    <string name="new_session_select_subject">SELECT SUBJECT</string>
+    <string name="new_session_cs_4039_mobile">CS-4039 Mobile</string>
+    <string name="new_session_dsa">DSA</string>
+    <string name="new_session_calculus">Calculus</string>
+    <string name="new_session_add">+ Add</string>
+    <string name="new_session_target_duration">TARGET DURATION</string>
+    <string name="new_session_25_min">25 min</string>
+    <string name="new_session_50_min">50 min</string>
+    <string name="new_session_90_min">90 min</string>
+    <string name="new_session_ready_to_focus">Ready to focus?</string>
+    <string name="new_session_place_your_phone_screen">Place your phone screen-down. The timer starts automatically once the phone is flat and covered.</string>
+    <string name="new_session_live_sensor_telemetry">LIVE SENSOR TELEMETRY</string>
+    <string name="new_session_proximity_sensor">Proximity Sensor</string>
+    <string name="new_session_linear_acceleration">Linear Acceleration</string>
+    <string name="new_session_start_manually_instead">Start manually instead</string>
+
+    <!-- planner (layouts) -->
+    <string name="planner_planned_blocks">Planned blocks</string>
+    <string name="planner_nothing_planned_for_this">Nothing planned for this day</string>
+    <string name="planner_plan_a_block">+ Plan a block</string>
+    <string name="planner_tap_a_block_to">Tap a block to edit it · long-press to delete</string>
+    <string name="planner_next_reminder">Next reminder</string>
+    <string name="planner_no_reminders_set">No reminders set.</string>
+
+    <!-- profile (layouts) -->
+    <string name="profile_profile">Profile</string>
+    <string name="profile_cloud_sync">Cloud sync</string>
+    <string name="profile_not_synced_yet">Not synced yet</string>
+    <string name="profile_sync_now">Sync now</string>
+    <string name="profile_auto_sync_on_reconnect">Auto-sync on reconnect</string>
+    <string name="profile_uploads_offline_sessions_when">Uploads offline sessions when you\'re back online</string>
+    <string name="profile_notifications">Notifications</string>
+    <string name="profile_focus_block_reminders">Focus block reminders</string>
+    <string name="profile_10_min_before_a">10 min before a planned block</string>
+    <string name="profile_streaks_and_targets">Streaks &amp; targets</string>
+    <string name="profile_when_you_hit_a">When you hit a goal or keep a streak</string>
+    <string name="profile_sync_alerts">Sync alerts</string>
+    <string name="profile_when_uploads_finish_or">When uploads finish or fail</string>
+    <string name="profile_pickup_sensitivity">Pickup sensitivity</string>
+    <string name="profile_more_sensitive">More sensitive</string>
+    <string name="profile_less_sensitive">Less sensitive</string>
+    <string name="profile_sign_out">Sign out</string>
+
+    <!-- complete (layouts) -->
+    <string name="complete_session_complete">Session complete</string>
+    <string name="complete_focus_rating">Focus rating</string>
+    <string name="complete_timeline">Timeline</string>
+    <string name="complete_no_pickups">No pickups</string>
+    <string name="complete_snap_your_notes">Snap your notes</string>
+    <string name="complete_no_photos_yet">No photos yet</string>
+    <string name="complete_quick_note">Quick note</string>
+    <string name="complete_saved_on_this_phone">Saved on this phone · uploads to the cloud when online</string>
+    <string name="complete_save_session">Save session</string>
+
+    <!-- detail (layouts) -->
+    <string name="detail_focus_score">Focus Score</string>
+    <string name="detail_deep_work">Deep Work</string>
+    <string name="detail_notes_and_attachments">NOTES &amp; ATTACHMENTS</string>
+    <string name="detail_on_this_phone">On this phone</string>
+    <string name="detail_distraction_log">DISTRACTION LOG</string>
+    <string name="detail_no_pickups_a_clean">No pickups — a clean session.</string>
+
+    <!-- sign_in (layouts) -->
+    <string name="sign_in_flip_your_phone_nstart">Flip your phone.\nStart deep work.</string>
+    <string name="sign_in_focusmatrix_uses_your_phone">FocusMatrix uses your phone\'s sensors to time study sessions and count every pickup.</string>
+    <string name="sign_in_email_address">Email address</string>
+    <string name="sign_in_password">Password</string>
+    <string name="sign_in_forgot_password">Forgot password?</string>
+    <string name="sign_in_sign_in">Sign in</string>
+    <string name="sign_in_create_account">Create account</string>
+    <string name="sign_in_works_offline_syncs_when">Works offline · syncs when you reconnect</string>
+
+    <!-- stats (layouts) -->
+    <string name="stats_your_focus">Your focus</string>
+    <string name="stats_week">Week</string>
+    <string name="stats_month">Month</string>
+    <string name="stats_all_time">All time</string>
+    <string name="stats_0m">0m</string>
+    <string name="stats_pickups_session">Pickups / session</string>
+    <string name="stats_0">0</string>
+    <string name="stats_best_time">Best time</string>
+    <string name="stats_empty_value">—</string>
+    <string name="stats_by_subject">By subject</string>
+    <string name="stats_no_sessions_in_this">No sessions in this period yet.</string>
+    <string name="stats_why_you_picked_up">Why you picked up</string>
+    <string name="stats_no_pickups_in_this">No pickups in this period. Nice work.</string>
+
+    <!-- block (layouts) -->
+    <string name="block_subject">Subject</string>
+    <string name="block_what_will_you_work">What will you work on? (optional)</string>
+    <string name="block_when">When</string>
+    <string name="block_length">Length</string>
+    <string name="block_remind_me_10_min">Remind me 10 min before</string>
+
+    <!-- nav (layouts) -->
+    <string name="nav_home">Home</string>
+    <string name="nav_stats">Stats</string>
+
+    <!-- Home hero -->
+    <string name="home_hero_title">Flip to Focus</string>
+    <string name="home_hero_subtitle">Place your phone face-down. The timer starts on its own.</string>
+    <string name="home_hero_running">Session in progress</string>
+    <string name="home_hero_paused">Session paused</string>
+    <string name="home_hero_return">%1$s · %2$s focused. Tap to go back.</string>
+
+    <!-- New session: sensor check before the first reading -->
+    <string name="sensor_waiting">Waiting for reading…</string>
+    <string name="sensor_prox_waiting">Cover the sensor to test · needs near</string>
+    <string name="sensor_pill_waiting">—</string>
+
+    <!-- New session: custom subject -->
+    <string name="new_session_add_subject">Add a subject</string>
+    <string name="new_session_add_subject_ok">Add</string>
+    <string name="new_session_subject_hint">e.g. Physics, OS lab</string>
+    <string name="new_session_subject_empty">Type a subject name first</string>
 </resources>

@@ -30,7 +30,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="3dp"
-            android:text="Home"
+            android:text="@string/nav_home"
             android:textColor="@color/accent_lavender"
             android:textSize="11sp"
             android:textStyle="bold" />
@@ -58,7 +58,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="3dp"
-            android:text="History"
+            android:text="@string/history_title"
             android:textColor="@color/text_muted"
             android:textSize="11sp" />
     </LinearLayout>
@@ -85,7 +85,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="3dp"
-            android:text="Stats"
+            android:text="@string/nav_stats"
             android:textColor="@color/text_muted"
             android:textSize="11sp" />
     </LinearLayout>
@@ -112,7 +112,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="3dp"
-            android:text="Profile"
+            android:text="@string/profile_profile"
             android:textColor="@color/text_muted"
             android:textSize="11sp" />
     </LinearLayout>

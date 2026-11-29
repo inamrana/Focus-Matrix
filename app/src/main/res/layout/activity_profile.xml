@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/bg_dark">
@@ -21,7 +22,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:text="Profile"
+                android:text="@string/profile_profile"
                 android:textColor="@color/text_white"
                 android:textSize="24sp"
                 android:textStyle="bold" />
@@ -45,7 +46,7 @@
                         android:layout_height="match_parent"
                         android:background="@drawable/bg_gradient_avatar"
                         android:gravity="center"
-                        android:text="IH"
+                        tools:text="IH"
                         android:textColor="@color/text_on_accent"
                         android:textSize="28sp"
                         android:textStyle="bold" />
@@ -84,7 +85,7 @@
                         android:id="@+id/tvProfileName"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Student"
+                        tools:text="Student"
                         android:textColor="@color/text_white"
                         android:textSize="22sp"
                         android:textStyle="bold" />
@@ -118,7 +119,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginStart="4dp"
-                            android:text="Photo uploaded"
+                            tools:text="Photo uploaded"
                             android:textColor="@color/accent_green"
                             android:textSize="12sp"
                             android:textStyle="bold" />
@@ -159,7 +160,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Cloud sync"
+                            android:text="@string/profile_cloud_sync"
                             android:textColor="@color/text_white"
                             android:textSize="15sp"
                             android:textStyle="bold" />
@@ -169,7 +170,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
-                            android:text="Not synced yet"
+                            android:text="@string/profile_not_synced_yet"
                             android:textColor="@color/text_muted"
                             android:textSize="12sp" />
                     </LinearLayout>
@@ -183,7 +184,7 @@
                         android:background="@drawable/bg_chip_unselected"
                         android:gravity="center"
                         android:paddingHorizontal="14dp"
-                        android:text="Sync now"
+                        android:text="@string/profile_sync_now"
                         android:textColor="@color/accent_lavender"
                         android:textSize="13sp"
                         android:textStyle="bold" />
@@ -210,7 +211,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Auto-sync on reconnect"
+                            android:text="@string/profile_auto_sync_on_reconnect"
                             android:textColor="@color/text_white"
                             android:textSize="15sp"
                             android:textStyle="bold" />
@@ -219,7 +220,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
-                            android:text="Uploads offline sessions when you're back online"
+                            android:text="@string/profile_uploads_offline_sessions_when"
                             android:textColor="@color/text_muted"
                             android:textSize="12sp" />
                     </LinearLayout>
@@ -246,7 +247,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Notifications"
+                    android:text="@string/profile_notifications"
                     android:textColor="@color/text_white"
                     android:textSize="15sp"
                     android:textStyle="bold" />
@@ -267,7 +268,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Focus block reminders"
+                            android:text="@string/profile_focus_block_reminders"
                             android:textColor="@color/text_white"
                             android:textSize="14sp" />
 
@@ -275,7 +276,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
-                            android:text="10 min before a planned block"
+                            android:text="@string/profile_10_min_before_a"
                             android:textColor="@color/text_muted"
                             android:textSize="12sp" />
                     </LinearLayout>
@@ -310,7 +311,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Streaks &amp; targets"
+                            android:text="@string/profile_streaks_and_targets"
                             android:textColor="@color/text_white"
                             android:textSize="14sp" />
 
@@ -318,7 +319,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
-                            android:text="When you hit a goal or keep a streak"
+                            android:text="@string/profile_when_you_hit_a"
                             android:textColor="@color/text_muted"
                             android:textSize="12sp" />
                     </LinearLayout>
@@ -353,7 +354,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Sync alerts"
+                            android:text="@string/profile_sync_alerts"
                             android:textColor="@color/text_white"
                             android:textSize="14sp" />
 
@@ -361,7 +362,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
-                            android:text="When uploads finish or fail"
+                            android:text="@string/profile_when_uploads_finish_or"
                             android:textColor="@color/text_muted"
                             android:textSize="12sp" />
                     </LinearLayout>
@@ -392,7 +393,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Pickup sensitivity"
+                        android:text="@string/profile_pickup_sensitivity"
                         android:textColor="@color/text_white"
                         android:textSize="15sp"
                         android:textStyle="bold" />
@@ -402,7 +403,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_alignParentEnd="true"
-                        android:text="1.5 m/s²"
+                        tools:text="1.5 m/s²"
                         android:textColor="@color/text_muted"
                         android:textSize="13sp" />
                 </RelativeLayout>
@@ -426,7 +427,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="More sensitive"
+                        android:text="@string/profile_more_sensitive"
                         android:textColor="@color/text_muted"
                         android:textSize="12sp" />
 
@@ -434,7 +435,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_alignParentEnd="true"
-                        android:text="Less sensitive"
+                        android:text="@string/profile_less_sensitive"
                         android:textColor="@color/text_muted"
                         android:textSize="12sp" />
                 </RelativeLayout>
@@ -448,7 +449,7 @@
                 android:layout_marginTop="20dp"
                 android:layout_marginBottom="24dp"
                 android:gravity="center"
-                android:text="Sign out"
+                android:text="@string/profile_sign_out"
                 android:textColor="@color/accent_amber"
                 android:textSize="15sp"
                 android:textStyle="bold" />

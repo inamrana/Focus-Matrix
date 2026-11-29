@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/bg_dark"
@@ -37,7 +38,7 @@
                     android:id="@+id/tvDetailSubject"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="CS-4039 Mobile"
+                    tools:text="CS-4039 Mobile"
                     android:textColor="@color/text_white"
                     android:textSize="18sp"
                     android:textStyle="bold" />
@@ -47,7 +48,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
-                    android:text="Thu, 13 Nov · 7:48–8:38 PM"
+                    tools:text="Thu, 13 Nov · 7:48–8:38 PM"
                     android:textColor="@color/text_muted"
                     android:textSize="12sp" />
             </LinearLayout>
@@ -74,7 +75,7 @@
                     android:id="@+id/tvDetailScore"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="86"
+                    tools:text="86"
                     android:textColor="@color/accent_lavender"
                     android:textSize="26sp"
                     android:textStyle="bold" />
@@ -83,7 +84,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
-                    android:text="Focus Score"
+                    android:text="@string/detail_focus_score"
                     android:textColor="@color/text_muted"
                     android:textSize="11sp" />
             </LinearLayout>
@@ -102,7 +103,7 @@
                     android:id="@+id/tvDetailFocused"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="50m"
+                    tools:text="50m"
                     android:textColor="@color/text_white"
                     android:textSize="26sp"
                     android:textStyle="bold" />
@@ -111,7 +112,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
-                    android:text="Deep Work"
+                    android:text="@string/detail_deep_work"
                     android:textColor="@color/text_muted"
                     android:textSize="11sp" />
             </LinearLayout>
@@ -130,7 +131,7 @@
                     android:id="@+id/tvDetailPickups"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="2"
+                    tools:text="2"
                     android:textColor="@color/accent_amber"
                     android:textSize="26sp"
                     android:textStyle="bold" />
@@ -139,7 +140,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
-                    android:text="Pickups"
+                    android:text="@string/home_pickups"
                     android:textColor="@color/text_muted"
                     android:textSize="11sp" />
             </LinearLayout>
@@ -150,7 +151,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
-            android:text="NOTES &amp; ATTACHMENTS"
+            android:text="@string/detail_notes_and_attachments"
             android:textColor="@color/text_muted"
             android:textSize="11sp"
             android:textStyle="bold" />
@@ -171,7 +172,7 @@
                     android:id="@+id/tvDetailNoteTitle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Quick note"
+                    android:text="@string/complete_quick_note"
                     android:textColor="@color/parchment_text"
                     android:textSize="14sp"
                     android:textStyle="bold" />
@@ -181,7 +182,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_alignParentEnd="true"
-                    android:text="On this phone"
+                    android:text="@string/detail_on_this_phone"
                     android:textColor="@color/parchment_accent"
                     android:textSize="11sp"
                     android:textStyle="bold" />
@@ -192,7 +193,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:text="No note for this session."
+                android:text="@string/detail_no_note"
                 android:textColor="#374151"
                 android:textSize="13sp"
                 android:lineSpacingExtra="3dp" />
@@ -217,7 +218,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
-            android:text="DISTRACTION LOG"
+            android:text="@string/detail_distraction_log"
             android:textColor="@color/text_muted"
             android:textSize="11sp"
             android:textStyle="bold" />
@@ -238,7 +239,7 @@
             android:layout_marginTop="10dp"
             android:background="@drawable/bg_card_dark"
             android:padding="16dp"
-            android:text="No pickups — a clean session."
+            android:text="@string/detail_no_pickups_a_clean"
             android:textColor="@color/accent_green"
             android:textSize="13sp"
             android:visibility="gone" />

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/cardHistoryItem"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -17,7 +18,7 @@
         android:layout_height="48dp"
         android:background="@drawable/bg_chip_unselected"
         android:gravity="center"
-        android:text="86"
+        tools:text="86"
         android:textColor="@color/accent_lavender"
         android:textSize="17sp"
         android:textStyle="bold" />
@@ -34,7 +35,7 @@
             android:id="@+id/tvItemSubject"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="CS-4039 Mobile"
+            tools:text="CS-4039 Mobile"
             android:textColor="@color/text_white"
             android:textSize="15sp"
             android:textStyle="bold" />
@@ -44,7 +45,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="3dp"
-            android:text="7:40 PM · 50 min · 2 pickups · 2 notes"
+            tools:text="7:40 PM · 50 min · 2 pickups · 2 notes"
             android:textColor="@color/text_muted"
             android:textSize="13sp" />
     </LinearLayout>

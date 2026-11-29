@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginTop="10dp"
@@ -17,7 +18,7 @@
             android:id="@+id/tvBlockTime"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="4:00 PM"
+            tools:text="4:00 PM"
             android:textColor="@color/text_white"
             android:textSize="16sp"
             android:textStyle="bold" />
@@ -26,7 +27,7 @@
             android:id="@+id/tvBlockDuration"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="45 min"
+            tools:text="45 min"
             android:textColor="@color/text_muted"
             android:textSize="12sp" />
     </LinearLayout>
@@ -44,7 +45,7 @@
             android:layout_height="wrap_content"
             android:ellipsize="end"
             android:maxLines="2"
-            android:text="DSA – graphs"
+            tools:text="DSA – graphs"
             android:textColor="@color/text_white"
             android:textSize="15sp"
             android:textStyle="bold" />
@@ -54,7 +55,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
-            android:text="DSA"
+            tools:text="DSA"
             android:textColor="@color/text_muted"
             android:textSize="12sp" />
     </LinearLayout>

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/bg_dark"
@@ -30,7 +31,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_centerInParent="true"
-                android:text="New session"
+                android:text="@string/new_session_title"
                 android:textColor="@color/text_white"
                 android:textSize="18sp"
                 android:textStyle="bold" />
@@ -41,7 +42,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
-            android:text="SELECT SUBJECT"
+            android:text="@string/new_session_select_subject"
             android:textColor="@color/text_muted"
             android:textSize="12sp"
             android:textStyle="bold" />
@@ -53,6 +54,7 @@
             android:scrollbars="none">
 
             <LinearLayout
+                android:id="@+id/llSubjectChips"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal">
@@ -64,7 +66,7 @@
                     android:background="@drawable/bg_chip_selected"
                     android:gravity="center"
                     android:paddingHorizontal="16dp"
-                    android:text="CS-4039 Mobile"
+                    android:text="@string/new_session_cs_4039_mobile"
                     android:textColor="@color/accent_lavender"
                     android:textSize="13sp"
                     android:textStyle="bold" />
@@ -77,7 +79,7 @@
                     android:background="@drawable/bg_chip_unselected"
                     android:gravity="center"
                     android:paddingHorizontal="16dp"
-                    android:text="DSA"
+                    android:text="@string/new_session_dsa"
                     android:textColor="@color/text_white"
                     android:textSize="13sp" />
 
@@ -89,18 +91,19 @@
                     android:background="@drawable/bg_chip_unselected"
                     android:gravity="center"
                     android:paddingHorizontal="16dp"
-                    android:text="Calculus"
+                    android:text="@string/new_session_calculus"
                     android:textColor="@color/text_white"
                     android:textSize="13sp" />
 
                 <TextView
+                    android:id="@+id/chipSubjectAdd"
                     android:layout_width="wrap_content"
                     android:layout_height="38dp"
                     android:layout_marginStart="8dp"
                     android:background="@drawable/bg_chip_unselected"
                     android:gravity="center"
                     android:paddingHorizontal="14dp"
-                    android:text="+ Add"
+                    android:text="@string/new_session_add"
                     android:textColor="@color/accent_lavender"
                     android:textSize="13sp" />
             </LinearLayout>
@@ -111,7 +114,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="22dp"
-            android:text="TARGET DURATION"
+            android:text="@string/new_session_target_duration"
             android:textColor="@color/text_muted"
             android:textSize="12sp"
             android:textStyle="bold" />
@@ -130,7 +133,7 @@
                 android:layout_weight="1"
                 android:background="@drawable/bg_chip_unselected"
                 android:gravity="center"
-                android:text="25 min"
+                android:text="@string/new_session_25_min"
                 android:textColor="@color/text_white"
                 android:textSize="13sp" />
 
@@ -142,7 +145,7 @@
                 android:layout_weight="1"
                 android:background="@drawable/bg_chip_selected"
                 android:gravity="center"
-                android:text="50 min"
+                android:text="@string/new_session_50_min"
                 android:textColor="@color/accent_lavender"
                 android:textSize="13sp"
                 android:textStyle="bold" />
@@ -155,7 +158,7 @@
                 android:layout_weight="1"
                 android:background="@drawable/bg_chip_unselected"
                 android:gravity="center"
-                android:text="90 min"
+                android:text="@string/new_session_90_min"
                 android:textColor="@color/text_white"
                 android:textSize="13sp" />
         </LinearLayout>
@@ -188,7 +191,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                android:text="Ready to focus?"
+                android:text="@string/new_session_ready_to_focus"
                 android:textColor="@color/text_white"
                 android:textSize="18sp"
                 android:textStyle="bold" />
@@ -199,7 +202,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:gravity="center"
-                android:text="Place your phone screen-down. The timer starts automatically once the phone is flat and covered."
+                android:text="@string/new_session_place_your_phone_screen"
                 android:textColor="@color/text_secondary"
                 android:textSize="14sp"
                 android:lineSpacingExtra="2dp" />
@@ -217,7 +220,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="LIVE SENSOR TELEMETRY"
+                android:text="@string/new_session_live_sensor_telemetry"
                 android:textColor="@color/text_muted"
                 android:textSize="11sp"
                 android:textStyle="bold" />
@@ -236,7 +239,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Accelerometer · Z-axis"
+                        android:text="@string/distraction_accelerometer_z_axis"
                         android:textColor="@color/text_white"
                         android:textSize="13sp"
                         android:textStyle="bold" />
@@ -245,7 +248,7 @@
                         android:id="@+id/tvSensorZValue"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="-9.78 m/s² · needs &lt; -9.5"
+                        tools:text="-9.78 m/s² · needs &lt; -9.5"
                         android:textColor="@color/text_muted"
                         android:textSize="12sp" />
                 </LinearLayout>
@@ -259,7 +262,7 @@
                     android:background="@drawable/bg_status_amber_pill"
                     android:gravity="center"
                     android:paddingHorizontal="10dp"
-                    android:text="Face-up"
+                    tools:text="Face-up"
                     android:textColor="@color/accent_amber"
                     android:textSize="11sp"
                     android:textStyle="bold" />
@@ -284,7 +287,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Proximity Sensor"
+                        android:text="@string/new_session_proximity_sensor"
                         android:textColor="@color/text_white"
                         android:textSize="13sp"
                         android:textStyle="bold" />
@@ -293,7 +296,7 @@
                         android:id="@+id/tvSensorProxValue"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="5.0 cm · needs 0 (near)"
+                        tools:text="5.0 cm · needs 0 (near)"
                         android:textColor="@color/text_muted"
                         android:textSize="12sp" />
                 </LinearLayout>
@@ -307,7 +310,7 @@
                     android:background="@drawable/bg_status_amber_pill"
                     android:gravity="center"
                     android:paddingHorizontal="10dp"
-                    android:text="Far"
+                    tools:text="Far"
                     android:textColor="@color/accent_amber"
                     android:textSize="11sp"
                     android:textStyle="bold" />
@@ -332,7 +335,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Linear Acceleration"
+                        android:text="@string/new_session_linear_acceleration"
                         android:textColor="@color/text_white"
                         android:textSize="13sp"
                         android:textStyle="bold" />
@@ -341,7 +344,7 @@
                         android:id="@+id/tvSensorMotionValue"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="0.05 m/s² · threshold 1.5"
+                        tools:text="0.05 m/s² · threshold 1.5"
                         android:textColor="@color/text_muted"
                         android:textSize="12sp" />
                 </LinearLayout>
@@ -355,7 +358,7 @@
                     android:background="@drawable/bg_status_green_pill"
                     android:gravity="center"
                     android:paddingHorizontal="10dp"
-                    android:text="Still"
+                    tools:text="Still"
                     android:textColor="@color/accent_green"
                     android:textSize="11sp"
                     android:textStyle="bold" />
@@ -370,7 +373,7 @@
             android:layout_marginTop="24dp"
             android:layout_marginBottom="16dp"
             android:background="@drawable/bg_button_primary"
-            android:text="Start manually instead"
+            android:text="@string/new_session_start_manually_instead"
             android:textAllCaps="false"
             android:textColor="@color/text_white"
             android:textSize="16sp"

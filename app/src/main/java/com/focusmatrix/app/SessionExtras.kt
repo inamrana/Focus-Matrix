@@ -7,4 +7,5 @@ object SessionExtras {
 
     const val DEFAULT_SUBJECT = "CS-4039 Mobile"
     const val DEFAULT_TARGET = 50
+    const val MAX_TARGET = 240
 }

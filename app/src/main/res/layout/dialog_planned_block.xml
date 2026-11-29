@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content">
 
@@ -12,7 +13,7 @@
 
         <TextView
             style="@style/PlannerFormLabel"
-            android:text="Subject" />
+            android:text="@string/block_subject" />
 
         <AutoCompleteTextView
             android:id="@+id/etBlockSubject"
@@ -23,7 +24,7 @@
 
         <TextView
             style="@style/PlannerFormLabel"
-            android:text="What will you work on? (optional)" />
+            android:text="@string/block_what_will_you_work" />
 
         <EditText
             android:id="@+id/etBlockTitle"
@@ -33,7 +34,7 @@
 
         <TextView
             style="@style/PlannerFormLabel"
-            android:text="When" />
+            android:text="@string/block_when" />
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -45,7 +46,7 @@
                 style="@style/PlannerFormField"
                 android:layout_width="0dp"
                 android:layout_weight="1"
-                android:text="Mon, 30 Nov" />
+                tools:text="Mon, 30 Nov" />
 
             <TextView
                 android:id="@+id/btnBlockTime"
@@ -53,12 +54,12 @@
                 android:layout_width="0dp"
                 android:layout_marginStart="8dp"
                 android:layout_weight="1"
-                android:text="4:00 PM" />
+                tools:text="4:00 PM" />
         </LinearLayout>
 
         <TextView
             style="@style/PlannerFormLabel"
-            android:text="Length" />
+            android:text="@string/block_length" />
 
         <LinearLayout
             android:id="@+id/llBlockDurations"
@@ -72,7 +73,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
             android:checked="true"
-            android:text="Remind me 10 min before"
+            android:text="@string/block_remind_me_10_min"
             android:textColor="@color/text_white"
             android:textSize="15sp" />
 

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/bg_distraction_gradient"
@@ -32,7 +33,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="20dp"
-            android:text="Phone picked up"
+            android:text="@string/distraction_phone_picked_up"
             android:textColor="@color/text_white"
             android:textSize="30sp"
             android:textStyle="bold"
@@ -43,7 +44,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:text="At 32:14 into your CS-4039 session.\nLogged as distraction #2."
+            tools:text="At 32:14 into your CS-4039 session.\nLogged as distraction #2."
             android:textColor="@color/text_secondary"
             android:textSize="15sp"
             android:lineSpacingExtra="3dp" />
@@ -71,7 +72,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Accelerometer · Z-axis"
+                        android:text="@string/distraction_accelerometer_z_axis"
                         android:textColor="@color/text_white"
                         android:textSize="14sp"
                         android:textStyle="bold" />
@@ -81,7 +82,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:text="−9.79 → +4.12 m/s²"
+                        tools:text="−9.79 → +4.12 m/s²"
                         android:textColor="@color/text_muted"
                         android:textSize="13sp" />
                 </LinearLayout>
@@ -95,7 +96,7 @@
                     android:background="@drawable/bg_chip_unselected"
                     android:gravity="center"
                     android:paddingHorizontal="10dp"
-                    android:text="Flipped"
+                    android:text="@string/distraction_flipped"
                     android:textColor="@color/accent_amber"
                     android:textSize="12sp"
                     android:textStyle="bold" />
@@ -120,7 +121,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Motion spike"
+                        android:text="@string/distraction_motion_spike"
                         android:textColor="@color/text_white"
                         android:textSize="14sp"
                         android:textStyle="bold" />
@@ -130,7 +131,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:text="2.8 m/s² · threshold 1.5"
+                        tools:text="2.8 m/s² · threshold 1.5"
                         android:textColor="@color/text_muted"
                         android:textSize="13sp" />
                 </LinearLayout>
@@ -144,7 +145,7 @@
                     android:background="@drawable/bg_chip_unselected"
                     android:gravity="center"
                     android:paddingHorizontal="10dp"
-                    android:text="Exceeded"
+                    android:text="@string/distraction_exceeded"
                     android:textColor="@color/accent_amber"
                     android:textSize="12sp"
                     android:textStyle="bold" />
@@ -169,7 +170,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Proximity"
+                        android:text="@string/distraction_proximity"
                         android:textColor="@color/text_white"
                         android:textSize="14sp"
                         android:textStyle="bold" />
@@ -179,7 +180,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:text="Near → Far"
+                        tools:text="Near → Far"
                         android:textColor="@color/text_muted"
                         android:textSize="13sp" />
                 </LinearLayout>
@@ -193,7 +194,7 @@
                     android:background="@drawable/bg_chip_unselected"
                     android:gravity="center"
                     android:paddingHorizontal="10dp"
-                    android:text="Uncovered"
+                    android:text="@string/distraction_uncovered"
                     android:textColor="@color/accent_amber"
                     android:textSize="12sp"
                     android:textStyle="bold" />
@@ -205,7 +206,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="20dp"
-            android:text="What pulled you away? (optional)"
+            android:text="@string/distraction_what_pulled_you_away"
             android:textColor="@color/text_secondary"
             android:textSize="14sp"
             android:textStyle="bold" />
@@ -228,7 +229,7 @@
                     android:background="@drawable/bg_chip_selected"
                     android:gravity="center"
                     android:paddingHorizontal="14dp"
-                    android:text="Notification"
+                    android:text="@string/distraction_notification"
                     android:textColor="@color/text_on_accent"
                     android:textSize="13sp"
                     android:textStyle="bold" />
@@ -241,7 +242,7 @@
                     android:background="@drawable/bg_chip_unselected"
                     android:gravity="center"
                     android:paddingHorizontal="14dp"
-                    android:text="Call"
+                    android:text="@string/distraction_call"
                     android:textColor="@color/text_white"
                     android:textSize="13sp" />
 
@@ -253,7 +254,7 @@
                     android:background="@drawable/bg_chip_unselected"
                     android:gravity="center"
                     android:paddingHorizontal="14dp"
-                    android:text="Looked something up"
+                    android:text="@string/distraction_looked_something_up"
                     android:textColor="@color/text_white"
                     android:textSize="13sp" />
 
@@ -265,7 +266,7 @@
                     android:background="@drawable/bg_chip_unselected"
                     android:gravity="center"
                     android:paddingHorizontal="14dp"
-                    android:text="Other"
+                    android:text="@string/distraction_other"
                     android:textColor="@color/text_white"
                     android:textSize="13sp" />
             </LinearLayout>
@@ -288,7 +289,7 @@
                 android:maxLines="1"
                 android:layout_height="wrap_content"
                 android:gravity="center"
-                android:text="0:08"
+                tools:text="0:08"
                 android:textColor="@color/accent_amber"
                 android:textSize="26sp"
                 android:textStyle="bold" />
@@ -299,7 +300,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="14dp"
                 android:layout_weight="1"
-                android:text="Flip the phone back face-down to resume. Timer is paused."
+                android:text="@string/distraction_flip_the_phone_back"
                 android:textColor="@color/text_secondary"
                 android:textSize="14sp"
                 android:lineSpacingExtra="2dp" />
@@ -312,7 +313,7 @@
             android:layout_height="52dp"
             android:layout_marginTop="24dp"
             android:background="@drawable/bg_button_amber"
-            android:text="Resume session"
+            android:text="@string/distraction_resume_session"
             android:textAllCaps="false"
             android:textColor="@color/text_on_accent"
             android:textSize="16sp"
@@ -325,7 +326,7 @@
             android:layout_marginTop="12dp"
             android:layout_marginBottom="16dp"
             android:background="@drawable/bg_button_secondary"
-            android:text="End session"
+            android:text="@string/active_end_session"
             android:textAllCaps="false"
             android:textColor="@color/text_white"
             android:textSize="16sp"

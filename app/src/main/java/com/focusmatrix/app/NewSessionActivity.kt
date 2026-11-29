@@ -5,9 +5,16 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
+import android.text.InputFilter
+import android.view.Gravity
 import android.widget.Button
+import android.widget.EditText
+import android.widget.FrameLayout
 import android.widget.ImageButton
+import android.widget.LinearLayout
 import android.widget.TextView
+import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
@@ -53,8 +60,13 @@ class NewSessionActivity : AppCompatActivity() {
         setContentView(R.layout.activity_new_session)
         findViewById<ImageButton>(R.id.btnBack).setOnClickListener { finish() }
 
-        intent.getStringExtra(SessionExtras.SUBJECT)?.let { selectedSubject = it }
-        intent.getIntExtra(SessionExtras.TARGET_MINUTES, 0).takeIf { it > 0 }?.let { selectedDuration = it }
+        // Rotation / process death keep the current choice; otherwise take the Planner's block, if any.
+        selectedSubject = savedInstanceState?.getString(KEY_SUBJECT)
+            ?: intent.getStringExtra(SessionExtras.SUBJECT)?.takeIf { it.isNotBlank() }
+            ?: SessionExtras.DEFAULT_SUBJECT
+        selectedDuration = savedInstanceState?.getInt(KEY_DURATION)?.takeIf { it > 0 }
+            ?: intent.getIntExtra(SessionExtras.TARGET_MINUTES, 0).takeIf { it in 1..SessionExtras.MAX_TARGET }
+            ?: SessionExtras.DEFAULT_TARGET
         setupChips()
 
         monitor = FocusSensorMonitor(this) { onReading(it) }
@@ -62,6 +74,13 @@ class NewSessionActivity : AppCompatActivity() {
             findViewById<TextView>(R.id.tvFlipTitle).text = "No accelerometer found"
             findViewById<TextView>(R.id.tvFlipHint).text = "This phone can't detect a flip. Start the timer manually below."
         }
+        // Until the first samples arrive (proximity only reports on change), show a neutral state.
+        findViewById<TextView>(R.id.tvSensorZValue).setText(R.string.sensor_waiting)
+        findViewById<TextView>(R.id.tvSensorZStatus).setPill(getString(R.string.sensor_pill_waiting), PillKind.NEUTRAL)
+        findViewById<TextView>(R.id.tvSensorMotionValue).setText(R.string.sensor_waiting)
+        findViewById<TextView>(R.id.tvSensorMotionStatus).setPill(getString(R.string.sensor_pill_waiting), PillKind.NEUTRAL)
+        findViewById<TextView>(R.id.tvSensorProxValue).setText(R.string.sensor_prox_waiting)
+        findViewById<TextView>(R.id.tvSensorProxStatus).setPill(getString(R.string.sensor_pill_waiting), PillKind.NEUTRAL)
         if (!monitor.hasProximity) {
             findViewById<TextView>(R.id.tvSensorProxValue).text = "Not available · Z-axis only"
             findViewById<TextView>(R.id.tvSensorProxStatus).setPill("No sensor", PillKind.NEUTRAL)
@@ -79,6 +98,12 @@ class NewSessionActivity : AppCompatActivity() {
         ) {
             notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString(KEY_SUBJECT, selectedSubject)
+        outState.putInt(KEY_DURATION, selectedDuration)
     }
 
     // Sensor lifecycle: register in onResume, unregister in onPause.
@@ -143,7 +168,9 @@ class NewSessionActivity : AppCompatActivity() {
     }
 
     private fun setupChips() {
-        val subjectChips = listOf(
+        val subjectRow = findViewById<LinearLayout>(R.id.llSubjectChips)
+        val addChip = findViewById<TextView>(R.id.chipSubjectAdd)
+        val subjectChips = mutableListOf(
             findViewById<TextView>(R.id.chipSubjectCS),
             findViewById<TextView>(R.id.chipSubjectDSA),
             findViewById<TextView>(R.id.chipSubjectCalc)
@@ -160,12 +187,59 @@ class NewSessionActivity : AppCompatActivity() {
             c.setTextColor(ContextCompat.getColor(this, if (on) R.color.text_on_accent else R.color.text_white))
         }
 
-        subjectChips.forEach { chip ->
-            chip.setOnClickListener {
-                selectedSubject = chip.text.toString()
-                style(subjectChips, chip)
-            }
+        fun bindSubject(chip: TextView) = chip.setOnClickListener {
+            selectedSubject = chip.text.toString()
+            style(subjectChips, chip)
         }
+        subjectChips.forEach { bindSubject(it) }
+
+        /** A subject that isn't one of the presets (typed in, or from a planned block) gets its own chip. */
+        fun addSubjectChip(subject: String): TextView {
+            subjectChips.firstOrNull { it.text.toString().equals(subject, ignoreCase = true) }?.let { return it }
+            val density = resources.displayMetrics.density
+            val chip = TextView(this).apply {
+                text = subject
+                gravity = Gravity.CENTER
+                textSize = 13f
+                val pad = (16 * density).toInt()
+                setPadding(pad, 0, pad, 0)
+            }
+            val lp = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, (38 * density).toInt())
+                .apply { marginStart = (8 * density).toInt() }
+            subjectRow.addView(chip, subjectRow.indexOfChild(addChip), lp)
+            subjectChips += chip
+            bindSubject(chip)
+            return chip
+        }
+
+        addChip.setOnClickListener {
+            val input = EditText(this).apply {
+                hint = getString(R.string.new_session_subject_hint)
+                isSingleLine = true
+                filters = arrayOf(InputFilter.LengthFilter(MAX_SUBJECT_LENGTH))
+            }
+            val box = FrameLayout(this).apply {
+                val pad = (20 * resources.displayMetrics.density).toInt()
+                setPadding(pad, pad / 2, pad, 0)
+                addView(input)
+            }
+            AlertDialog.Builder(this)
+                .setTitle(R.string.new_session_add_subject)
+                .setView(box)
+                .setPositiveButton(R.string.new_session_add_subject_ok) { _, _ ->
+                    val subject = input.text.toString().trim()
+                    if (subject.isEmpty()) {
+                        Toast.makeText(this, R.string.new_session_subject_empty, Toast.LENGTH_SHORT).show()
+                    } else {
+                        val chip = addSubjectChip(subject)
+                        selectedSubject = chip.text.toString()
+                        style(subjectChips, chip)
+                    }
+                }
+                .setNegativeButton(android.R.string.cancel, null)
+                .show()
+        }
+        addSubjectChip(selectedSubject)
         durationChips.forEach { chip ->
             chip.setOnClickListener {
                 selectedDuration = chip.text.toString().filter { it.isDigit() }.toIntOrNull() ?: SessionExtras.DEFAULT_TARGET
@@ -173,7 +247,13 @@ class NewSessionActivity : AppCompatActivity() {
             }
         }
 
-        subjectChips.firstOrNull { it.text.toString() == selectedSubject }?.let { style(subjectChips, it) }
+        subjectChips.firstOrNull { it.text.toString().equals(selectedSubject, ignoreCase = true) }?.let { style(subjectChips, it) }
         durationChips.firstOrNull { it.text.toString().startsWith("$selectedDuration ") }?.let { style(durationChips, it) }
+    }
+
+    private companion object {
+        const val KEY_SUBJECT = "subject"
+        const val KEY_DURATION = "duration"
+        const val MAX_SUBJECT_LENGTH = 40
     }
 }

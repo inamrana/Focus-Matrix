@@ -18,7 +18,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:text="History"
+            android:text="@string/history_title"
             android:textColor="@color/text_white"
             android:textSize="24sp"
             android:textStyle="bold" />
@@ -72,7 +72,7 @@
                     android:background="@drawable/bg_chip_unselected"
                     android:gravity="center"
                     android:paddingHorizontal="14dp"
-                    android:text="Subject: All ▾"
+                    android:text="@string/history_subject_all"
                     android:textColor="@color/text_white"
                     android:textSize="14sp" />
 
@@ -84,7 +84,7 @@
                     android:background="@drawable/bg_chip_unselected"
                     android:gravity="center"
                     android:paddingHorizontal="14dp"
-                    android:text="Any time ▾"
+                    android:text="@string/history_any_time"
                     android:textColor="@color/text_white"
                     android:textSize="14sp" />
 
@@ -96,7 +96,7 @@
                     android:background="@drawable/bg_chip_unselected"
                     android:gravity="center"
                     android:paddingHorizontal="14dp"
-                    android:text="Rating ▾"
+                    android:text="@string/history_rating"
                     android:textColor="@color/text_white"
                     android:textSize="14sp" />
 
@@ -108,7 +108,7 @@
                     android:background="@drawable/bg_chip_unselected"
                     android:gravity="center"
                     android:paddingHorizontal="14dp"
-                    android:text="Clear ✕"
+                    android:text="@string/history_clear"
                     android:textColor="@color/accent_amber"
                     android:textSize="14sp"
                     android:visibility="gone" />
@@ -135,7 +135,7 @@
         android:layout_marginTop="48dp"
         android:gravity="center"
         android:paddingHorizontal="32dp"
-        android:text="No sessions yet.\nFlip your phone face-down to start your first one."
+        android:text="@string/history_empty"
         android:textColor="@color/text_muted"
         android:textSize="14sp"
         android:visibility="gone" />
