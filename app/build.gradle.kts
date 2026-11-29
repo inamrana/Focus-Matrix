@@ -49,6 +49,10 @@ android {
     kotlinOptions {
         jvmTarget = "11"
     }
+    // Lets the instrumented migration test read the exported Room schemas.
+    sourceSets {
+        getByName("androidTest").assets.srcDir("$projectDir/schemas")
+    }
     buildFeatures {
         viewBinding = true
         buildConfig = true
@@ -96,4 +100,8 @@ dependencies {
     implementation(libs.androidx.exifinterface)
 
     testImplementation(libs.junit)
+
+    androidTestImplementation(libs.androidx.test.ext.junit)
+    androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(libs.androidx.room.testing)
 }
