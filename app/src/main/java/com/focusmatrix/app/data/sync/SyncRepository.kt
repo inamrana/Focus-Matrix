@@ -35,8 +35,18 @@ class SyncRepository(
 
     /** Full sync: push local changes first (so they aren't overwritten), then pull anything new. */
     suspend fun sync(uid: String): Result {
-        val images = uploadImages(uid)
-        val up = push(uid)
+        var images = uploadImages(uid)
+        var up = push(uid)
+        // Edits made while this sync was running (a note, a reason, a new photo) are still PENDING.
+        // The work request stays queued until this run ends, so pick them up here instead of waiting
+        // for the next trigger.
+        var rounds = 1
+        while (rounds < MAX_PUSH_ROUNDS && hasPendingChanges()) {
+            val more = uploadImages(uid)
+            images = ImageResult(images.uploaded + more.uploaded, more.retryLater)
+            up += push(uid)
+            rounds++
+        }
         val down = pull(uid)
         db.userProfileDao().setLastSynced(System.currentTimeMillis())
         // Rows are safe in Firestore; ask WorkManager to retry the photos that hit a network error.
@@ -45,6 +55,15 @@ class SyncRepository(
     }
 
     data class ImageResult(val uploaded: Int, val retryLater: Int)
+
+    private suspend fun hasPendingChanges(): Boolean =
+        db.sessionDao().getPendingFinished().isNotEmpty() ||
+            db.plannedBlockDao().getByStatus(SyncStatus.PENDING).isNotEmpty() ||
+            db.userProfileDao().get()?.syncStatus == SyncStatus.PENDING
+
+    private companion object {
+        const val MAX_PUSH_ROUNDS = 3
+    }
 
     /**
      * Uploads the avatar and note photos that only exist on this phone. A session whose photo

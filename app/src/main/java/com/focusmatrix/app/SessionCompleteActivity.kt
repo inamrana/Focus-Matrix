@@ -15,6 +15,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import com.focusmatrix.app.notify.Notifications
 import com.focusmatrix.app.ui.PhotoPicker
 import com.focusmatrix.app.ui.PhotoViews
 import com.focusmatrix.app.data.local.entity.SessionWithDetails
@@ -36,6 +37,7 @@ class SessionCompleteActivity : AppCompatActivity() {
 
         // The running-session state is no longer needed; the database row is the source of truth now.
         app.sessionManager.reset()
+        Notifications.cancelSessionComplete(this)
 
         // Note photos: saved on the phone at once, uploaded to Cloudinary by the sync worker.
         lifecycleScope.launch {
@@ -109,7 +111,10 @@ class SessionCompleteActivity : AppCompatActivity() {
         button.isEnabled = false
         val note = findViewById<EditText>(R.id.etSessionNotes).text.toString().trim()
         lifecycleScope.launch {
-            app.repository.updateSession(details.session.copy(quickNote = note))
+            // Re-read the row: the sync worker may have uploaded it (and stored its cloud id) while
+            // this screen was open. Writing the old copy back would drop that id and duplicate it in the cloud.
+            val current = app.repository.getSession(details.session.id) ?: details.session
+            if (current.quickNote != note) app.repository.updateSession(current.copy(quickNote = note))
             Toast.makeText(this@SessionCompleteActivity, "Session saved on this phone", Toast.LENGTH_SHORT).show()
             startActivity(SessionDetailActivity.intent(this@SessionCompleteActivity, details.session.id))
             finish()
