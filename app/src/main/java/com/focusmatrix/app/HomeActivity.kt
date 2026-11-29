@@ -33,8 +33,12 @@ class HomeActivity : AppCompatActivity() {
 
         NavigationHelper.setupBottomNav(this, NavigationHelper.Tab.HOME)
 
+        val app = application as FocusMatrixApp
         findViewById<View>(R.id.cardFlipToFocus).setOnClickListener {
-            startActivity(Intent(this, NewSessionActivity::class.java))
+            val s = app.sessionManager.state.value
+            // A session that reached its target while another screen was open: show its result.
+            if (s.phase == SessionPhase.FINISHED) startActivity(SessionCompleteActivity.intent(this, s.sessionId))
+            else startActivity(Intent(this, NewSessionActivity::class.java))
         }
         findViewById<View>(R.id.cardUpcomingSchedule).setOnClickListener {
             startActivity(Intent(this, PlannerActivity::class.java))
@@ -43,7 +47,6 @@ class HomeActivity : AppCompatActivity() {
         findViewById<TextView>(R.id.btnHomeProfileAvatar).setOnClickListener(openProfile)
         findViewById<ImageView>(R.id.ivHomeAvatar).setOnClickListener(openProfile)
 
-        val app = application as FocusMatrixApp
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch {
@@ -58,7 +61,10 @@ class HomeActivity : AppCompatActivity() {
     private fun renderHero(s: ActiveSessionState) {
         val title = findViewById<TextView>(R.id.tvHeroTitle)
         val subtitle = findViewById<TextView>(R.id.tvHeroSubtitle)
-        if (s.isActive) {
+        if (s.phase == SessionPhase.FINISHED) {
+            title.setText(R.string.home_hero_finished)
+            subtitle.text = getString(R.string.home_hero_finished_sub, s.subject)
+        } else if (s.isActive) {
             title.setText(if (s.phase == SessionPhase.PAUSED) R.string.home_hero_paused else R.string.home_hero_running)
             subtitle.text = getString(R.string.home_hero_return, s.subject, TimeFormat.clock(s.focusedMs() / 1000))
         } else {

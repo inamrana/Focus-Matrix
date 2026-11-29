@@ -33,7 +33,9 @@ class SignInActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
 
         if (app.auth.isSignedIn) {
-            openHome()
+            // Launcher icon tapped while the app is already open: just show what was on screen
+            // (e.g. the running session) instead of stacking a second Home on top of it.
+            if (!isTaskRoot) finish() else openHome()
             return
         }
 

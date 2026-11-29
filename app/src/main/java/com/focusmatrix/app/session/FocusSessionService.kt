@@ -17,6 +17,7 @@ import androidx.core.content.ContextCompat
 import com.focusmatrix.app.ActiveSessionActivity
 import com.focusmatrix.app.FocusMatrixApp
 import com.focusmatrix.app.R
+import com.focusmatrix.app.notify.Notifications
 import com.focusmatrix.app.sensor.FocusSensorMonitor
 import com.focusmatrix.app.util.TimeFormat
 import kotlinx.coroutines.CoroutineScope
@@ -76,6 +77,10 @@ class FocusSessionService : Service() {
                     manager.tick()
                     val s = manager.state.value
                     if (!s.isActive) {
+                        // Target reached on its own (not ended by hand): the screen is probably off.
+                        if (s.phase == SessionPhase.FINISHED && s.targetMinutes > 0 && s.focusedBankedMs >= s.targetMs()) {
+                            Notifications.showSessionComplete(this@FocusSessionService, s.sessionId, s.subject, s.targetMinutes)
+                        }
                         stopSelf()
                         break
                     }

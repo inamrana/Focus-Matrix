@@ -17,6 +17,7 @@ import com.focusmatrix.app.HomeActivity
 import com.focusmatrix.app.NewSessionActivity
 import com.focusmatrix.app.ProfileActivity
 import com.focusmatrix.app.R
+import com.focusmatrix.app.SessionCompleteActivity
 import com.focusmatrix.app.SessionExtras
 import com.focusmatrix.app.data.local.entity.PlannedBlockEntity
 import com.focusmatrix.app.util.TimeFormat
@@ -33,9 +34,11 @@ object Notifications {
     const val CHANNEL_REMINDERS = "block_reminders"
     const val CHANNEL_STREAKS = "streaks"
     const val CHANNEL_SYNC = "sync_alerts"
+    const val CHANNEL_RESULTS = "session_results"
 
     private const val ID_STREAK = 2001
     private const val ID_SYNC = 2002
+    private const val ID_RESULT = 2003
     private const val ID_BLOCK_BASE = 3000
 
     fun createChannels(context: Context) {
@@ -47,7 +50,9 @@ object Notifications {
                 NotificationChannel(CHANNEL_STREAKS, "Streak reminders", NotificationManager.IMPORTANCE_DEFAULT)
                     .apply { description = "An evening nudge when you haven't studied yet today and your streak is at risk." },
                 NotificationChannel(CHANNEL_SYNC, "Sync alerts", NotificationManager.IMPORTANCE_LOW)
-                    .apply { description = "Tells you when sessions or photos couldn't be backed up to the cloud." }
+                    .apply { description = "Tells you when sessions or photos couldn't be backed up to the cloud." },
+                NotificationChannel(CHANNEL_RESULTS, "Session results", NotificationManager.IMPORTANCE_DEFAULT)
+                    .apply { description = "Tells you when a focus session reaches its target while the phone is face-down." }
             )
         )
     }
@@ -114,6 +119,22 @@ object Notifications {
     }
 
     fun cancelSyncFailed(context: Context) = NotificationManagerCompat.from(context).cancel(ID_SYNC)
+
+    /** The session reached its target while the phone was face-down: tap to see the score. */
+    fun showSessionComplete(context: Context, sessionId: Long, subject: String, targetMinutes: Int) {
+        val notification = NotificationCompat.Builder(context, CHANNEL_RESULTS)
+            .setSmallIcon(R.drawable.ic_check)
+            .setContentTitle("Session complete")
+            .setContentText("$subject · $targetMinutes min done. Tap to see your focus score.")
+            .setAutoCancel(true)
+            .setContentIntent(
+                stackIntent(context, SessionCompleteActivity.intent(context, sessionId), requestCode = ID_RESULT)
+            )
+            .build()
+        post(context, ID_RESULT, notification)
+    }
+
+    fun cancelSessionComplete(context: Context) = NotificationManagerCompat.from(context).cancel(ID_RESULT)
 
     /** "starts in 10 min", "starts in 1 min", "is starting now". */
     fun startsIn(startTime: Long, now: Long): String {

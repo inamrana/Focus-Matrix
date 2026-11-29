@@ -66,7 +66,11 @@ object NavigationHelper {
         // Navigation click handlers
         navHome.setOnClickListener {
             if (currentTab != Tab.HOME) {
-                activity.startActivity(Intent(activity, HomeActivity::class.java))
+                // Home is always at the bottom of the stack: go back to it instead of stacking a second copy.
+                activity.startActivity(
+                    Intent(activity, HomeActivity::class.java)
+                        .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                )
                 activity.overridePendingTransition(0, 0)
                 if (activity !is HomeActivity) activity.finish()
             }

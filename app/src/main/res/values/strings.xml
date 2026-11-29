@@ -160,6 +160,8 @@
     <string name="home_hero_subtitle">Place your phone face-down. The timer starts on its own.</string>
     <string name="home_hero_running">Session in progress</string>
     <string name="home_hero_paused">Session paused</string>
+    <string name="home_hero_finished">Session complete</string>
+    <string name="home_hero_finished_sub">%1$s · target reached. Tap to see your focus score.</string>
     <string name="home_hero_return">%1$s · %2$s focused. Tap to go back.</string>
 
     <!-- New session: sensor check before the first reading -->
