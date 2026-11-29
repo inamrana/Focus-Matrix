@@ -124,12 +124,15 @@ class FocusSessionManager(
     suspend fun restoreInterrupted(): Boolean {
         val store = checkpoints ?: return false
         if (_state.value.phase != SessionPhase.IDLE) return false
-        val c = store.load() ?: return false
-        val row = repository.getSession(c.sessionId)
-        if (row == null || c.targetMinutes <= 0) {
+        val c = store.load()
+        val row = c?.let { repository.getSession(it.sessionId) }
+        if (c == null || row == null || c.targetMinutes <= 0 || row.endTime > row.startTime) {
             store.clear()
+            // Nothing can be resumed, so any half-written session row is an orphan: drop it.
+            repository.discardUnfinishedSessions()
             return false
         }
+        repository.discardUnfinishedSessions(keepId = c.sessionId)
         val profile = repository.getProfile()
         detector.config = detector.config.copy(motionThreshold = profile.pickupSensitivity)
         detector.reset()

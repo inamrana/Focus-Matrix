@@ -173,6 +173,22 @@ class FocusDatabaseTest {
         assertNull(store.saved)
     }
 
+    @Test
+    fun unfinishedSession_isHiddenFromHistory_andDroppedWhenItCannotBeResumed() = runBlocking {
+        val now = System.currentTimeMillis()
+        val done = repo.createSession(session("DSA", now - hour))
+        // A session row left behind by a crash before its first checkpoint (endTime == startTime).
+        val orphan = repo.createSession(session("Calculus", now).copy(endTime = now))
+
+        assertEquals(listOf(done), repo.observeSessionSummaries().first().map { it.session.id })
+        assertTrue(repo.searchSessions("calc").first().isEmpty())
+
+        // App start with nothing to restore: the orphan is deleted, finished sessions are kept.
+        assertFalse(FocusSessionManager(repo, scope, MemoryCheckpointStore()).restoreInterrupted())
+        assertNull(repo.getSession(orphan))
+        assertNotNull(repo.getSession(done))
+    }
+
     private class MemoryCheckpointStore : CheckpointStore {
         var saved: SessionCheckpoint? = null
         override fun save(checkpoint: SessionCheckpoint) {

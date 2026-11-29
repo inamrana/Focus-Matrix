@@ -26,6 +26,7 @@ import com.focusmatrix.app.sensor.SensorReading
 import com.focusmatrix.app.session.FocusSessionService
 import com.focusmatrix.app.ui.PillKind
 import com.focusmatrix.app.ui.setPill
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import java.util.Locale
 
@@ -160,7 +161,12 @@ class NewSessionActivity : AppCompatActivity() {
         starting = true
         if (::monitor.isInitialized) monitor.stop()
         lifecycleScope.launch {
-            app.sessionManager.start(selectedSubject, selectedDuration, trigger)
+            // Right after a restart the interrupted session may still be loading: never start a
+            // second one on top of it; go back to the restored session instead.
+            app.sessionRestore.await()
+            if (!app.sessionManager.state.value.isActive) {
+                app.sessionManager.start(selectedSubject, selectedDuration, trigger)
+            }
             FocusSessionService.start(this@NewSessionActivity)
             startActivity(Intent(this@NewSessionActivity, ActiveSessionActivity::class.java))
             finish()
@@ -248,6 +254,12 @@ class NewSessionActivity : AppCompatActivity() {
         }
 
         subjectChips.firstOrNull { it.text.toString().equals(selectedSubject, ignoreCase = true) }?.let { style(subjectChips, it) }
+
+        // Subjects used in earlier sessions (typed in with "+ Add" or from the Planner) come back as chips.
+        lifecycleScope.launch {
+            app.repository.observeSubjects().first().filter { it.isNotBlank() }.forEach { addSubjectChip(it) }
+            subjectChips.firstOrNull { it.text.toString().equals(selectedSubject, ignoreCase = true) }?.let { style(subjectChips, it) }
+        }
         durationChips.firstOrNull { it.text.toString().startsWith("$selectedDuration ") }?.let { style(durationChips, it) }
     }
 

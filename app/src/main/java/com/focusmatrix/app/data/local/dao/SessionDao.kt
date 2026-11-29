@@ -42,6 +42,7 @@ interface SessionDao {
             (SELECT p.localPath FROM note_photos p WHERE p.sessionId = s.id ORDER BY p.createdAt LIMIT 1) AS firstPhotoPath,
             (SELECT p.remoteUrl FROM note_photos p WHERE p.sessionId = s.id ORDER BY p.createdAt LIMIT 1) AS firstPhotoUrl
         FROM sessions s
+        WHERE s.endTime > s.startTime
         ORDER BY s.startTime DESC
         """
     )
@@ -55,7 +56,7 @@ interface SessionDao {
             (SELECT p.localPath FROM note_photos p WHERE p.sessionId = s.id ORDER BY p.createdAt LIMIT 1) AS firstPhotoPath,
             (SELECT p.remoteUrl FROM note_photos p WHERE p.sessionId = s.id ORDER BY p.createdAt LIMIT 1) AS firstPhotoUrl
         FROM sessions s
-        WHERE s.startTime >= :from AND s.startTime < :to
+        WHERE s.endTime > s.startTime AND s.startTime >= :from AND s.startTime < :to
         ORDER BY s.startTime DESC
         """
     )
@@ -73,10 +74,11 @@ interface SessionDao {
             (SELECT p.localPath FROM note_photos p WHERE p.sessionId = s.id ORDER BY p.createdAt LIMIT 1) AS firstPhotoPath,
             (SELECT p.remoteUrl FROM note_photos p WHERE p.sessionId = s.id ORDER BY p.createdAt LIMIT 1) AS firstPhotoUrl
         FROM sessions s
-        WHERE s.subject LIKE :query
+        WHERE s.endTime > s.startTime
+          AND (s.subject LIKE :query
            OR s.quickNote LIKE :query
            OR EXISTS (SELECT 1 FROM distractions d
-                      WHERE d.sessionId = s.id AND d.reason LIKE :query)
+                      WHERE d.sessionId = s.id AND d.reason LIKE :query))
         ORDER BY s.startTime DESC
         """
     )
@@ -87,6 +89,13 @@ interface SessionDao {
 
     @Query("SELECT COUNT(*) FROM sessions")
     suspend fun count(): Int
+
+    /**
+     * Removes rows of sessions that were started but never finished (endTime == startTime) and
+     * can no longer be resumed, e.g. the app was killed before the session could be checkpointed.
+     */
+    @Query("DELETE FROM sessions WHERE endTime <= startTime AND id != :keepId")
+    suspend fun deleteUnfinished(keepId: Long): Int
 
     /** Finished sessions waiting to be uploaded (a running session has endTime == startTime). */
     @Query("SELECT COUNT(*) FROM sessions WHERE syncStatus = 'PENDING' AND endTime > startTime")

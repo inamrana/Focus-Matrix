@@ -77,6 +77,9 @@ class FocusRepository(private val db: FocusDatabase) {
 
     suspend fun sessionCount(): Int = sessionDao.count()
 
+    /** Deletes abandoned, never-finished session rows (all of them except [keepId]). */
+    suspend fun discardUnfinishedSessions(keepId: Long = -1) = sessionDao.deleteUnfinished(keepId)
+
     fun observePendingSyncCount(): Flow<Int> = sessionDao.observePendingCount()
 
     // ---------- Distractions ----------

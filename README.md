@@ -194,7 +194,7 @@ Or open the folder in Android Studio and press **Run**. In a debug build, signin
 | `PlannerLogicTest` | unit | block validation, default start time, reminder timing, streak check, "why you picked up" counts |
 | `FirestoreMappersTest` | unit | Room ↔ Firestore mapping, profile merge, photo URLs, email validation |
 | `ImageHelpersTest` | unit | Cloudinary thumbnail URLs, image down-scaling maths |
-| `FocusDatabaseTest` | **instrumented (Room)** | summary counts and search, pending-sync count, block soft/hard delete, v1→v2 migration, restoring a session after process death |
+| `FocusDatabaseTest` | **instrumented (Room)** | summary counts and search, pending-sync count, block soft/hard delete, v1→v2 migration, restoring a session after process death, dropping unfinished sessions that can't be resumed |
 
 ---
 
