@@ -13,6 +13,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.focusmatrix.app.session.ActiveSessionState
+import com.focusmatrix.app.session.FocusSessionService
 import com.focusmatrix.app.session.SessionPhase
 import com.focusmatrix.app.ui.TimerRingView
 import com.focusmatrix.app.util.TimeFormat
@@ -62,7 +63,11 @@ class ActiveSessionActivity : AppCompatActivity() {
         })
 
         lifecycleScope.launch {
+            // After process death the session comes back from its checkpoint; wait for that first.
+            (application as FocusMatrixApp).sessionRestore.await()
             repeatOnLifecycle(Lifecycle.State.STARTED) {
+                // Sensors run in the foreground service; (re)start it if the process was restarted.
+                if (manager.state.value.isActive) FocusSessionService.start(this@ActiveSessionActivity)
                 launch { manager.state.collect { onState(it) } }
                 // Re-render every second so the clock ticks between sensor samples.
                 launch {

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/bg_dark">
@@ -31,7 +32,7 @@
                         android:id="@+id/tvHomeDate"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Friday, 13 Nov"
+                        tools:text="Friday, 13 Nov"
                         android:textColor="@color/text_muted"
                         android:textSize="14sp" />
 
@@ -40,7 +41,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:text="Good evening"
+                        tools:text="Good evening"
                         android:textColor="@color/text_white"
                         android:textSize="26sp"
                         android:textStyle="bold" />
@@ -74,7 +75,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginStart="5dp"
-                            android:text="Synced"
+                            tools:text="Synced"
                             android:textColor="@color/accent_green"
                             android:textSize="12sp"
                             android:textStyle="bold" />
@@ -92,7 +93,7 @@
                             android:layout_height="match_parent"
                             android:background="@drawable/bg_gradient_avatar"
                             android:gravity="center"
-                            android:text="IH"
+                            tools:text="IH"
                             android:textColor="@color/text_on_accent"
                             android:textSize="16sp"
                             android:textStyle="bold" />
@@ -126,18 +127,20 @@
                     android:orientation="vertical">
 
                     <TextView
+                        android:id="@+id/tvHeroTitle"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Flip to Focus"
+                        android:text="@string/home_hero_title"
                         android:textColor="@color/text_on_accent"
                         android:textSize="22sp"
                         android:textStyle="bold" />
 
                     <TextView
+                        android:id="@+id/tvHeroSubtitle"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="6dp"
-                        android:text="Place your phone face-down. The timer starts on its own."
+                        android:text="@string/home_hero_subtitle"
                         android:textColor="@color/text_on_accent"
                         android:textSize="14sp"
                         android:lineSpacingExtra="2dp" />
@@ -170,7 +173,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Today"
+                    android:text="@string/home_today"
                     android:textColor="@color/text_muted"
                     android:textSize="14sp"
                     android:textStyle="bold" />
@@ -193,7 +196,7 @@
                             android:id="@+id/tvTodayDeepWork"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="2h 15m"
+                            tools:text="2h 15m"
                             android:textColor="@color/text_white"
                             android:textSize="24sp"
                             android:textStyle="bold" />
@@ -202,7 +205,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
-                            android:text="Deep work"
+                            android:text="@string/home_deep_work"
                             android:textColor="@color/text_muted"
                             android:textSize="13sp" />
                     </LinearLayout>
@@ -218,7 +221,7 @@
                             android:id="@+id/tvTodaySessions"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="3"
+                            tools:text="3"
                             android:textColor="@color/text_white"
                             android:textSize="24sp"
                             android:textStyle="bold" />
@@ -227,7 +230,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
-                            android:text="Sessions"
+                            android:text="@string/home_sessions"
                             android:textColor="@color/text_muted"
                             android:textSize="13sp" />
                     </LinearLayout>
@@ -243,7 +246,7 @@
                             android:id="@+id/tvTodayPickups"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="4"
+                            tools:text="4"
                             android:textColor="@color/accent_amber"
                             android:textSize="24sp"
                             android:textStyle="bold" />
@@ -252,7 +255,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
-                            android:text="Pickups"
+                            android:text="@string/home_pickups"
                             android:textColor="@color/text_muted"
                             android:textSize="13sp" />
                     </LinearLayout>
@@ -275,7 +278,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
-                    android:text="75% of your 3h daily target"
+                    tools:text="75% of your 3h daily target"
                     android:textColor="@color/text_muted"
                     android:textSize="13sp" />
             </LinearLayout>
@@ -307,7 +310,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
-                        android:text="6 days"
+                        tools:text="6 days"
                         android:textColor="@color/text_white"
                         android:textSize="22sp"
                         android:textStyle="bold" />
@@ -316,7 +319,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:text="Focus streak"
+                        android:text="@string/home_focus_streak"
                         android:textColor="@color/text_muted"
                         android:textSize="13sp" />
                 </LinearLayout>
@@ -342,7 +345,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
-                        android:text="84"
+                        tools:text="84"
                         android:textColor="@color/text_white"
                         android:textSize="22sp"
                         android:textStyle="bold" />
@@ -351,7 +354,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:text="Avg focus rating"
+                        android:text="@string/home_avg_focus_rating"
                         android:textColor="@color/text_muted"
                         android:textSize="13sp" />
                 </LinearLayout>
@@ -392,7 +395,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Next planned block"
+                        android:text="@string/home_next_planned_block"
                         android:textColor="@color/text_muted"
                         android:textSize="13sp" />
 
@@ -401,7 +404,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:text="DSA revision · 8:30 PM · 50 min"
+                        tools:text="DSA revision · 8:30 PM · 50 min"
                         android:textColor="@color/text_white"
                         android:textSize="15sp"
                         android:textStyle="bold" />
@@ -410,7 +413,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="›"
+                    android:text="@string/home_chevron"
                     android:textColor="@color/text_muted"
                     android:textSize="22sp" />
             </LinearLayout>

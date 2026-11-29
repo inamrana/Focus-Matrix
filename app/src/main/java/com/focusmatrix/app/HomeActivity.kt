@@ -13,6 +13,8 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import com.focusmatrix.app.session.ActiveSessionState
+import com.focusmatrix.app.session.SessionPhase
 import com.focusmatrix.app.ui.AppViewModelFactory
 import com.focusmatrix.app.ui.HomeUiState
 import com.focusmatrix.app.ui.HomeViewModel
@@ -41,11 +43,27 @@ class HomeActivity : AppCompatActivity() {
         findViewById<TextView>(R.id.btnHomeProfileAvatar).setOnClickListener(openProfile)
         findViewById<ImageView>(R.id.ivHomeAvatar).setOnClickListener(openProfile)
 
-        val online = (application as FocusMatrixApp).networkMonitor.online
+        val app = application as FocusMatrixApp
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
-                combine(viewModel.state, online) { s, o -> s to o }.collect { (s, o) -> render(s, o) }
+                launch {
+                    combine(viewModel.state, app.networkMonitor.online) { s, o -> s to o }.collect { (s, o) -> render(s, o) }
+                }
+                launch { app.sessionManager.state.collect { renderHero(it) } }
             }
+        }
+    }
+
+    /** The hero tile becomes a way back into a running (or restored, paused) session. */
+    private fun renderHero(s: ActiveSessionState) {
+        val title = findViewById<TextView>(R.id.tvHeroTitle)
+        val subtitle = findViewById<TextView>(R.id.tvHeroSubtitle)
+        if (s.isActive) {
+            title.setText(if (s.phase == SessionPhase.PAUSED) R.string.home_hero_paused else R.string.home_hero_running)
+            subtitle.text = getString(R.string.home_hero_return, s.subject, TimeFormat.clock(s.focusedMs() / 1000))
+        } else {
+            title.setText(R.string.home_hero_title)
+            subtitle.setText(R.string.home_hero_subtitle)
         }
     }
 

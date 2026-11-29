@@ -11,9 +11,12 @@ import com.focusmatrix.app.data.sync.SyncWorker
 import com.focusmatrix.app.notify.Notifications
 import com.focusmatrix.app.notify.ReminderScheduler
 import com.focusmatrix.app.session.FocusSessionManager
+import com.focusmatrix.app.session.PrefsCheckpointStore
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
@@ -25,7 +28,16 @@ class FocusMatrixApp : Application() {
 
     val database: FocusDatabase by lazy { FocusDatabase.get(this) }
     val repository: FocusRepository by lazy { FocusRepository(database) }
-    val sessionManager: FocusSessionManager by lazy { FocusSessionManager(repository, appScope) }
+    val sessionManager: FocusSessionManager by lazy {
+        FocusSessionManager(repository, appScope, PrefsCheckpointStore(this))
+    }
+
+    /**
+     * Brings back a session interrupted by process death (as PAUSED). Session screens await this
+     * before deciding that nothing is running.
+     */
+    lateinit var sessionRestore: Deferred<Boolean>
+        private set
 
     val auth: AuthRepository by lazy { AuthRepository() }
     val syncRepository: SyncRepository by lazy { SyncRepository(database) }
@@ -39,6 +51,10 @@ class FocusMatrixApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+
+        sessionRestore = appScope.async {
+            runCatching { sessionManager.restoreInterrupted() }.getOrDefault(false)
+        }
 
         // Every local write that needs uploading schedules a (debounced) background sync.
         repository.onLocalChange = { if (autoSync) requestSync() }

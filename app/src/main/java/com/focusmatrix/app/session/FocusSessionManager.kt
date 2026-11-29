@@ -64,7 +64,8 @@ data class ActiveSessionState(
  */
 class FocusSessionManager(
     private val repository: FocusRepository,
-    private val scope: CoroutineScope
+    private val scope: CoroutineScope,
+    private val checkpoints: CheckpointStore? = null
 ) {
     private val _state = MutableStateFlow(ActiveSessionState())
     val state: StateFlow<ActiveSessionState> = _state.asStateFlow()
@@ -74,6 +75,9 @@ class FocusSessionManager(
 
     /** Distraction row id being inserted / last inserted, so reason & away time can be patched. */
     private var currentDistractionId: Deferred<Long>? = null
+
+    /** elapsedRealtime of the last checkpoint written from [tick]. */
+    private var lastCheckpointAt = 0L
 
     /**
      * Creates the session row and starts the timer.
@@ -108,7 +112,59 @@ class FocusSessionManager(
             faceDown = faceDownReading != null,
             sensitivity = profile.pickupSensitivity
         )
+        checkpoint()
         return id
+    }
+
+    /**
+     * After process death: brings back a session that was still running, as PAUSED (we can't
+     * know what happened while the app was gone, so the user decides whether to resume or end).
+     * Returns true when a session was restored.
+     */
+    suspend fun restoreInterrupted(): Boolean {
+        val store = checkpoints ?: return false
+        if (_state.value.phase != SessionPhase.IDLE) return false
+        val c = store.load() ?: return false
+        val row = repository.getSession(c.sessionId)
+        if (row == null || c.targetMinutes <= 0) {
+            store.clear()
+            return false
+        }
+        val profile = repository.getProfile()
+        detector.config = detector.config.copy(motionThreshold = profile.pickupSensitivity)
+        detector.reset()
+        currentDistractionId = null
+        _state.value = ActiveSessionState(
+            phase = SessionPhase.PAUSED,
+            sessionId = c.sessionId,
+            subject = c.subject,
+            targetMinutes = c.targetMinutes,
+            startedAtWall = c.startedAtWall,
+            focusedBankedMs = c.focusedMs.coerceIn(0L, c.targetMinutes * 60_000L),
+            pickups = c.pickups,
+            secondsAwayTotal = c.secondsAwayTotal,
+            sensitivity = profile.pickupSensitivity
+        )
+        return true
+    }
+
+    private fun checkpoint(now: Long = SystemClock.elapsedRealtime()) {
+        val store = checkpoints ?: return
+        val s = _state.value
+        if (!s.isActive) return
+        lastCheckpointAt = now
+        store.save(
+            SessionCheckpoint(
+                sessionId = s.sessionId,
+                subject = s.subject,
+                targetMinutes = s.targetMinutes,
+                startedAtWall = s.startedAtWall,
+                focusedMs = s.focusedMs(now),
+                pickups = s.pickups,
+                secondsAwayTotal = s.secondsAwayTotal + s.awaySeconds(now),
+                savedAtWall = System.currentTimeMillis()
+            )
+        )
     }
 
     fun setHasProximity(has: Boolean) = _state.update { it.copy(hasProximity = has) }
@@ -135,6 +191,9 @@ class FocusSessionManager(
         val s = _state.value
         if (s.phase == SessionPhase.FOCUSING && s.focusedMs() >= s.targetMs()) {
             scope.launch { finish() }
+        } else {
+            val now = SystemClock.elapsedRealtime()
+            if (now - lastCheckpointAt >= CHECKPOINT_EVERY_MS) checkpoint(now)
         }
     }
 
@@ -183,6 +242,7 @@ class FocusSessionManager(
             )
         }
         currentDistractionId = scope.async { repository.logDistraction(entity) }
+        checkpoint(now)
     }
 
     /** Back to focusing after a pickup (phone flipped face-down again, or the Resume button). */
@@ -207,6 +267,7 @@ class FocusSessionManager(
             SessionPhase.PAUSED -> _state.update { it.copy(phase = SessionPhase.FOCUSING, focusResumedAt = now) }
             else -> Unit
         }
+        checkpoint(now)
     }
 
     /** Manual pause: the timer stops but nothing is logged as a distraction. */
@@ -217,6 +278,7 @@ class FocusSessionManager(
         _state.update {
             it.copy(phase = SessionPhase.PAUSED, focusedBankedMs = it.focusedMs(now), focusResumedAt = null, faceDown = false)
         }
+        checkpoint(now)
     }
 
     fun setReason(reason: String?) {
@@ -254,6 +316,7 @@ class FocusSessionManager(
                 )
             )
         }
+        checkpoints?.clear()
         st.sessionId
     }
 
@@ -263,5 +326,9 @@ class FocusSessionManager(
             _state.value = ActiveSessionState()
             detector.reset()
         }
+    }
+
+    private companion object {
+        const val CHECKPOINT_EVERY_MS = 5_000L
     }
 }
