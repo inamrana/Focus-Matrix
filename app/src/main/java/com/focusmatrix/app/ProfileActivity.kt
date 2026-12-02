@@ -185,7 +185,7 @@ class ProfileActivity : AppCompatActivity() {
         if (!lastOnline) {
             toast("You're offline. Sessions stay on this phone and upload when you reconnect.")
         }
-        app.requestSync(delaySeconds = 0, replace = true)
+        app.requestSync(delaySeconds = 0, replace = true, announce = true)
     }
 
     private fun confirmSignOut() {

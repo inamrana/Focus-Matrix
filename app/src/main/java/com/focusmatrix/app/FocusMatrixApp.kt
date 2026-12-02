@@ -8,6 +8,7 @@ import com.focusmatrix.app.data.repository.FocusRepository
 import com.focusmatrix.app.data.sync.NetworkMonitor
 import com.focusmatrix.app.data.sync.SyncRepository
 import com.focusmatrix.app.data.sync.SyncWorker
+import com.focusmatrix.app.notify.Achievements
 import com.focusmatrix.app.notify.Notifications
 import com.focusmatrix.app.notify.ReminderScheduler
 import com.focusmatrix.app.session.FocusSessionManager
@@ -56,11 +57,14 @@ class FocusMatrixApp : Application() {
             runCatching { sessionManager.restoreInterrupted() }.getOrDefault(false)
         }
 
+        // Daily target / streak notifications after each finished session.
+        sessionManager.onFinished = { id -> appScope.launch { runCatching { Achievements.onSessionFinished(this@FocusMatrixApp, id) } } }
+
         // Every local write that needs uploading schedules a (debounced) background sync.
         repository.onLocalChange = { if (autoSync) requestSync() }
 
         // Offline -> online: upload whatever was recorded while offline.
-        networkMonitor = NetworkMonitor(this) { if (autoSync) requestSync(delaySeconds = 0) }
+        networkMonitor = NetworkMonitor(this) { if (autoSync) requestSync(delaySeconds = 0, announce = true) }
         networkMonitor.start()
 
         Notifications.createChannels(this)
@@ -88,7 +92,7 @@ class FocusMatrixApp : Application() {
     }
 
     /** Queues a background sync if someone is signed in (WorkManager waits for a network). */
-    fun requestSync(delaySeconds: Long = 5, replace: Boolean = false) {
-        if (auth.isSignedIn) SyncWorker.enqueue(this, delaySeconds, replace)
+    fun requestSync(delaySeconds: Long = 5, replace: Boolean = false, announce: Boolean = false) {
+        if (auth.isSignedIn) SyncWorker.enqueue(this, delaySeconds, replace, announce)
     }
 }

@@ -63,7 +63,8 @@ interface SessionDao {
     fun observeSummariesBetween(from: Long, to: Long): Flow<List<SessionSummary>>
 
     /**
-     * Free-text search across subject, quick notes and distraction reasons.
+     * Free-text search across subject, quick notes and the distraction log (reason and type,
+     * e.g. "picked up", "flipped").
      * [query] must already be wrapped in % wildcards.
      */
     @Query(
@@ -78,7 +79,10 @@ interface SessionDao {
           AND (s.subject LIKE :query
            OR s.quickNote LIKE :query
            OR EXISTS (SELECT 1 FROM distractions d
-                      WHERE d.sessionId = s.id AND d.reason LIKE :query))
+                      WHERE d.sessionId = s.id
+                        AND (d.reason LIKE :query
+                             OR (CASE d.type WHEN 'PICKUP' THEN 'picked up · pickup'
+                                             ELSE 'flipped face-up · flip' END) LIKE :query)))
         ORDER BY s.startTime DESC
         """
     )

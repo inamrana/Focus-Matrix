@@ -24,10 +24,10 @@ Kotlin · XML views · Room · Coroutines/Flow · WorkManager · Firebase Auth +
 | **Flip screen-down → timer starts automatically** | `FlipDetector` waits until the phone is face-down, covered and still for 1.5 s, then raises `FaceDownStable`, which starts the session. | `sensor/FlipDetector.kt`, `NewSessionActivity.kt` |
 | **Pickup / flip face-up during a session → distraction logged in the local DB** | A motion spike, Z rising or proximity going near → far raises `Distracted`. A `DistractionEntity` is written with Z before/after, motion peak and proximity state. The user can tag a reason. | `session/FocusSessionManager.kt`, `DistractionActivity.kt` |
 | **User avatars: POST via Retrofit, GET via Glide on login** | The avatar is uploaded as a Retrofit multipart **POST** to Cloudinary, and its URL is saved in the Firestore profile. After signing in (also on a new phone) Glide **GET**s and caches it. | `data/remote/CloudinaryApi.kt`, `ImageUploader.kt`, `ui/PhotoViews.kt` |
-| **Session notes: snap photos (POST) → cloud → load (GET) in a searchable history** | Camera/gallery photos are attached on Session Complete and uploaded by the sync worker (POST). Their URLs go into the session's Firestore doc. Glide loads thumbnails in History and Session Detail (GET). History search covers subject, quick note and distraction reason. | `SessionCompleteActivity.kt`, `data/sync/SyncRepository.kt`, `HistoryActivity.kt` |
+| **Session notes: snap photos (POST) → cloud → load (GET) in a searchable history** | Camera/gallery photos are attached on Session Complete and uploaded by the sync worker (POST). Their URLs go into the session's Firestore doc. Glide loads thumbnails in History and Session Detail (GET). History search covers subject, quick note, distraction reason and distraction type ("picked up", "flipped"). | `SessionCompleteActivity.kt`, `data/sync/SyncRepository.kt`, `HistoryActivity.kt` |
 | Local persistence | Room v2 (5 tables, exported schemas, `MIGRATION_1_2`) | `data/local/` |
 | Offline-first sync | Rows start `PENDING`. `SyncWorker` (WorkManager, network constraint, backoff) uploads them, and `NetworkCallback` triggers a sync on reconnect. | `data/sync/` |
-| Notifications | Planner reminders (AlarmManager, exact when allowed), evening streak nudge, sync-failure alert. Three channels; `POST_NOTIFICATIONS` is requested on Android 13+. | `notify/` |
+| Notifications | Planner reminders (AlarmManager, exact when allowed); *Streaks & targets*: daily target reached, streak kept, evening streak-at-risk nudge; *Sync alerts*: backed up after reconnect / retry / Sync now, and sync failure; session complete while face-down. Four channels; `POST_NOTIFICATIONS` is requested on Android 13+. | `notify/` |
 
 ---
 
@@ -119,7 +119,7 @@ Flipping the phone face-down again resumes the timer, and the time it was away i
    - On sign-in (including on a new phone) the user's sessions, blocks and profile are downloaded into Room.
    - Photos that aren't on this phone are shown from their cloud URL.
 4. **Reconnect:** a `ConnectivityManager.NetworkCallback` (`NetworkMonitor`) syncs as soon as the phone comes back online. The Home and Profile screens show *Offline · N waiting*.
-5. **Failure:** WorkManager retries with backoff up to 5 times. After that, a *Sync alerts* notification appears if that setting is on.
+5. **Result:** when a sync the user is waiting for (back online, a retry, or *Sync now*) uploads something, a *Sync alerts* notification says so. On failure WorkManager retries with backoff up to 5 times; after that a *Sync alerts* notification appears. Both follow the Profile switch.
 
 ### Image POST / GET in detail
 
@@ -191,6 +191,7 @@ Or open the folder in Android Studio and press **Run**. In a debug build, signin
 | `FocusScoreTest` | unit | pickup and away penalties, shortfall, clamping, label bands |
 | `HistoryFilterTest` | unit | subject / date range / rating filters and how they combine |
 | `StatsCalculatorTest` | unit | streaks, totals, weekly bars, subject shares, best time window |
+| `AchievementsTest` | unit | daily-target-reached and streak-kept rules |
 | `PlannerLogicTest` | unit | block validation, default start time, reminder timing, streak check, "why you picked up" counts |
 | `FirestoreMappersTest` | unit | Room ↔ Firestore mapping, profile merge, photo URLs, email validation |
 | `ImageHelpersTest` | unit | Cloudinary thumbnail URLs, image down-scaling maths |
@@ -201,7 +202,7 @@ Or open the folder in Android Studio and press **Run**. In a debug build, signin
 ## Screens
 
 1. **Sign in** – email/password (Firebase Auth), create account, password reset.
-2. **Home** – today's deep work, sessions, pickups, progress to the daily target, streak, average rating, next planned block, sync status. Shows a running or paused session.
+2. **Home** – today's deep work, sessions, pickups, progress to the daily target (tap *Change* to set it), streak, average rating, next planned block, sync status. Shows a running or paused session.
 3. **New session** – subject (presets or **+ Add**), length, live sensor check; starts on its own when flipped face-down.
 4. **Active session** – timer ring, pickup count, live Z and proximity, pause / resume / end.
 5. **Distraction detected** – the sensor readings that triggered it, optional reason, time away; closes itself when the phone is face-down again.

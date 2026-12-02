@@ -160,6 +160,10 @@
     <string name="home_hero_subtitle">Place your phone face-down. The timer starts on its own.</string>
     <string name="home_hero_running">Session in progress</string>
     <string name="home_hero_paused">Session paused</string>
+    <string name="home_target_progress">%1$d%% of your %2$s daily target</string>
+    <string name="home_target_change">Change</string>
+    <string name="home_target_title">Daily focus target</string>
+    <string name="home_target_saved">Daily target set to %1$s</string>
     <string name="home_hero_finished">Session complete</string>
     <string name="home_hero_finished_sub">%1$s · target reached. Tap to see your focus score.</string>
     <string name="home_hero_return">%1$s · %2$s focused. Tap to go back.</string>

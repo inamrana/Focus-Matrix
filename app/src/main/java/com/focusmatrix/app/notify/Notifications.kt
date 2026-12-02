@@ -19,6 +19,7 @@ import com.focusmatrix.app.ProfileActivity
 import com.focusmatrix.app.R
 import com.focusmatrix.app.SessionCompleteActivity
 import com.focusmatrix.app.SessionExtras
+import com.focusmatrix.app.StatsActivity
 import com.focusmatrix.app.data.local.entity.PlannedBlockEntity
 import com.focusmatrix.app.util.TimeFormat
 
@@ -39,6 +40,9 @@ object Notifications {
     private const val ID_STREAK = 2001
     private const val ID_SYNC = 2002
     private const val ID_RESULT = 2003
+    private const val ID_TARGET = 2004
+    private const val ID_STREAK_UP = 2005
+    private const val ID_SYNC_DONE = 2006
     private const val ID_BLOCK_BASE = 3000
 
     fun createChannels(context: Context) {
@@ -47,8 +51,8 @@ object Notifications {
             listOf(
                 NotificationChannel(CHANNEL_REMINDERS, "Planned block reminders", NotificationManager.IMPORTANCE_HIGH)
                     .apply { description = "A heads-up 10 minutes before a planned study block starts." },
-                NotificationChannel(CHANNEL_STREAKS, "Streak reminders", NotificationManager.IMPORTANCE_DEFAULT)
-                    .apply { description = "An evening nudge when you haven't studied yet today and your streak is at risk." },
+                NotificationChannel(CHANNEL_STREAKS, "Streaks & targets", NotificationManager.IMPORTANCE_DEFAULT)
+                    .apply { description = "Daily target reached, streak kept, and an evening nudge when your streak is at risk." },
                 NotificationChannel(CHANNEL_SYNC, "Sync alerts", NotificationManager.IMPORTANCE_LOW)
                     .apply { description = "Tells you when sessions or photos couldn't be backed up to the cloud." },
                 NotificationChannel(CHANNEL_RESULTS, "Session results", NotificationManager.IMPORTANCE_DEFAULT)
@@ -99,6 +103,48 @@ object Notifications {
             .setContentIntent(stackIntent(context, Intent(context, NewSessionActivity::class.java), requestCode = ID_STREAK))
             .build()
         post(context, ID_STREAK, notification)
+    }
+
+    /** Today's focused time just crossed the daily target set on Home. */
+    fun showTargetReached(context: Context, targetMinutes: Int, focusedSeconds: Long) {
+        val notification = NotificationCompat.Builder(context, CHANNEL_STREAKS)
+            .setSmallIcon(R.drawable.ic_check)
+            .setContentTitle("Daily target reached")
+            .setContentText(
+                "${TimeFormat.duration(focusedSeconds)} of deep work today · your ${TimeFormat.duration(targetMinutes * 60L)} target is done."
+            )
+            .setAutoCancel(true)
+            .setContentIntent(stackIntent(context, Intent(context, StatsActivity::class.java), requestCode = ID_TARGET))
+            .build()
+        post(context, ID_TARGET, notification)
+    }
+
+    /** First session of the day kept a streak going. */
+    fun showStreakKept(context: Context, streakDays: Int) {
+        val notification = NotificationCompat.Builder(context, CHANNEL_STREAKS)
+            .setSmallIcon(R.drawable.ic_fire)
+            .setContentTitle("$streakDays-day focus streak")
+            .setContentText("Today counts. Come back tomorrow to make it ${streakDays + 1}.")
+            .setAutoCancel(true)
+            .setContentIntent(stackIntent(context, Intent(context, StatsActivity::class.java), requestCode = ID_STREAK_UP))
+            .build()
+        post(context, ID_STREAK_UP, notification)
+    }
+
+    /** A sync the user is waiting for (reconnect, retry or "Sync now") finished uploading. */
+    fun showSyncDone(context: Context, uploaded: Int, photos: Int) {
+        val what = buildList {
+            add(if (uploaded == 1) "1 change" else "$uploaded changes")
+            if (photos > 0) add(if (photos == 1) "1 photo" else "$photos photos")
+        }.joinToString(" and ")
+        val notification = NotificationCompat.Builder(context, CHANNEL_SYNC)
+            .setSmallIcon(R.drawable.ic_check)
+            .setContentTitle("Backed up to the cloud")
+            .setContentText("$what uploaded. Everything on this phone is synced.")
+            .setAutoCancel(true)
+            .setContentIntent(stackIntent(context, Intent(context, ProfileActivity::class.java), requestCode = ID_SYNC_DONE))
+            .build()
+        post(context, ID_SYNC_DONE, notification)
     }
 
     fun showSyncFailed(context: Context, reason: String?) {

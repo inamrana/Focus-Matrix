@@ -89,6 +89,9 @@ class FocusDatabaseTest {
         assertEquals(listOf(calc), repo.searchSessions("notif").first().map { it.session.id })
         assertEquals(listOf(calc), repo.searchSessions("calc").first().map { it.session.id })
         assertTrue(repo.searchSessions("nothing like this").first().isEmpty())
+        // The distraction type is searchable too ("picked up" / "flipped").
+        assertEquals(setOf(dsa, calc), repo.searchSessions("picked up").first().map { it.session.id }.toSet())
+        assertTrue(repo.searchSessions("flipped").first().isEmpty())
     }
 
     @Test

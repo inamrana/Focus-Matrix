@@ -76,6 +76,9 @@ class FocusSessionManager(
     /** Distraction row id being inserted / last inserted, so reason & away time can be patched. */
     private var currentDistractionId: Deferred<Long>? = null
 
+    /** Called with the session id once a session has been scored and saved (achievement notifications). */
+    var onFinished: ((Long) -> Unit)? = null
+
     /** elapsedRealtime of the last checkpoint written from [tick]. */
     private var lastCheckpointAt = 0L
 
@@ -320,6 +323,7 @@ class FocusSessionManager(
             )
         }
         checkpoints?.clear()
+        onFinished?.invoke(st.sessionId)
         st.sessionId
     }
 

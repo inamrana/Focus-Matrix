@@ -7,6 +7,11 @@ import android.view.View
 import android.widget.ImageView
 import android.widget.ProgressBar
 import android.widget.TextView
+import android.widget.Toast
+import android.text.SpannableString
+import android.text.Spanned
+import android.text.style.ForegroundColorSpan
+import androidx.appcompat.app.AlertDialog
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
@@ -43,6 +48,10 @@ class HomeActivity : AppCompatActivity() {
         findViewById<View>(R.id.cardUpcomingSchedule).setOnClickListener {
             startActivity(Intent(this, PlannerActivity::class.java))
         }
+        val changeTarget = View.OnClickListener { pickDailyTarget(app) }
+        findViewById<TextView>(R.id.tvTargetProgress).setOnClickListener(changeTarget)
+        findViewById<ProgressBar>(R.id.progressDailyTarget).setOnClickListener(changeTarget)
+
         val openProfile = View.OnClickListener { startActivity(Intent(this, ProfileActivity::class.java)) }
         findViewById<TextView>(R.id.btnHomeProfileAvatar).setOnClickListener(openProfile)
         findViewById<ImageView>(R.id.ivHomeAvatar).setOnClickListener(openProfile)
@@ -55,6 +64,32 @@ class HomeActivity : AppCompatActivity() {
                 launch { app.sessionManager.state.collect { renderHero(it) } }
             }
         }
+    }
+
+    /** Daily focus target used for the progress bar and the "Daily target reached" notification. */
+    private fun pickDailyTarget(app: FocusMatrixApp) {
+        lifecycleScope.launch {
+            val current = app.repository.getProfile().dailyTargetMinutes
+            val labels = TARGET_OPTIONS.map { TimeFormat.duration(it * 60L) }.toTypedArray()
+            AlertDialog.Builder(this@HomeActivity)
+                .setTitle(R.string.home_target_title)
+                .setSingleChoiceItems(labels, TARGET_OPTIONS.indexOf(current)) { dialog, which ->
+                    val minutes = TARGET_OPTIONS[which]
+                    lifecycleScope.launch {
+                        app.repository.saveProfile(app.repository.getProfile().copy(dailyTargetMinutes = minutes))
+                        Toast.makeText(
+                            this@HomeActivity, getString(R.string.home_target_saved, labels[which]), Toast.LENGTH_SHORT
+                        ).show()
+                    }
+                    dialog.dismiss()
+                }
+                .setNegativeButton(android.R.string.cancel, null)
+                .show()
+        }
+    }
+
+    private companion object {
+        val TARGET_OPTIONS = listOf(30, 60, 90, 120, 180, 240, 300, 360, 480)
     }
 
     /** The hero tile becomes a way back into a running (or restored, paused) session. */
@@ -100,8 +135,16 @@ class HomeActivity : AppCompatActivity() {
         findViewById<TextView>(R.id.tvTodayPickups).text = state.todayPickups.toString()
 
         findViewById<ProgressBar>(R.id.progressDailyTarget).progress = state.targetPercent
-        findViewById<TextView>(R.id.tvTargetProgress).text =
-            "${state.targetPercent}% of your ${TimeFormat.duration(state.profile.dailyTargetMinutes * 60L)} daily target"
+        val progressText = getString(
+            R.string.home_target_progress, state.targetPercent, TimeFormat.duration(state.profile.dailyTargetMinutes * 60L)
+        )
+        val change = getString(R.string.home_target_change)
+        findViewById<TextView>(R.id.tvTargetProgress).text = SpannableString("$progressText · $change").apply {
+            setSpan(
+                ForegroundColorSpan(ContextCompat.getColor(this@HomeActivity, R.color.accent_lavender)),
+                length - change.length, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+            )
+        }
 
         findViewById<TextView>(R.id.tvStreakDays).text =
             if (state.streakDays == 1) "1 day" else "${state.streakDays} days"

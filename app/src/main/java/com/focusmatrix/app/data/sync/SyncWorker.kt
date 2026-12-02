@@ -27,6 +27,12 @@ class SyncWorker(context: Context, params: WorkerParameters) : CoroutineWorker(c
         return try {
             val r = app.syncRepository.sync(uid)
             Notifications.cancelSyncFailed(app)
+            // Tell the user when a sync they're waiting for (back online, a retry after a failure,
+            // or "Sync now") actually uploaded something. Routine background syncs stay silent.
+            val announce = inputData.getBoolean(KEY_ANNOUNCE, false) || runAttemptCount > 0
+            if (announce && r.uploaded + r.imagesUploaded > 0 && app.repository.getProfile().notifySyncAlerts) {
+                Notifications.showSyncDone(app, r.uploaded, r.imagesUploaded)
+            }
             Result.success(workDataOf(KEY_UPLOADED to r.uploaded, KEY_DOWNLOADED to r.downloaded))
         } catch (e: Exception) {
             Log.w(TAG, "Sync failed (attempt ${runAttemptCount + 1})", e)
@@ -46,14 +52,16 @@ class SyncWorker(context: Context, params: WorkerParameters) : CoroutineWorker(c
         const val KEY_UPLOADED = "uploaded"
         const val KEY_DOWNLOADED = "downloaded"
         const val KEY_ERROR = "error"
+        private const val KEY_ANNOUNCE = "announce"
         private const val MAX_RETRIES = 5
 
         /**
          * Queues a sync. [delaySeconds] lets bursts of local edits collapse into one upload;
          * a manual "Sync now" passes 0 and replaces any queued request.
          */
-        fun enqueue(context: Context, delaySeconds: Long = 5, replace: Boolean = false) {
+        fun enqueue(context: Context, delaySeconds: Long = 5, replace: Boolean = false, announce: Boolean = false) {
             val request = OneTimeWorkRequestBuilder<SyncWorker>()
+                .setInputData(workDataOf(KEY_ANNOUNCE to announce))
                 .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
                 .setInitialDelay(delaySeconds, TimeUnit.SECONDS)
                 .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 15, TimeUnit.SECONDS)
